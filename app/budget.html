@@ -1882,7 +1882,15 @@ function renderGrid() {
 /* No rule? Use the category you've given that same store before. Store names are matched with the town
    (from Towns Frequented) removed, so a local shop is recognized however the bank writes its location. */
 let _learn = null, _learnKey = '';
+/* Checks, person-to-person payments and plain transfers all look alike on a statement but pay for different things,
+   so an earlier one says nothing about the next: never guess a category for these. */
+const P2P_RE = /\b(ZELLE|VENMO|CASH ?APP|PAYPAL|APPLE CASH)\b/;
+const GENERIC_WORDS = /\b(CHECKS?|CHK|SHARE|DRAFT|PAID|NUMBER|NO|DEPOSIT|MOBILE|ONLINE|WEB|BANKING|TRANSFER|WIRE|XFER|PAYMENT|PMT|BILL|PAY|DEBIT|CREDIT|MEMO|INSTANT|SENT|RECEIVED|CASHOUT|TO|FROM|ZELLE|VENMO|CASH ?APP|PAYPAL|APPLE CASH)\b/g;
+/** true when nothing but payment words is left, like "CHECK 1042" or "VENMO PAYMENT" (no payee to recognize) */
+const noPayee = (text) => !normDesc(text).replace(GENERIC_WORDS, ' ').replace(/[^A-Z]/g, '');
+const isGenericPayment = (desc) => P2P_RE.test(normDesc(desc)) || noPayee(desc);
 function learnedCategory(desc) {
+  if (isGenericPayment(desc)) return null;
   const key = ver + '|' + (HH().towns || []).join('|');
   if (!_learn || _learnKey !== key) { _learnKey = key; const tally = {};
     for (const t of D.transactions) { if (!t.categoryId || t.categoryId === XFER) continue; const m = cleanMerchant(t.desc); if (!m || m.length < 3) continue;
@@ -2025,7 +2033,7 @@ function renderTx() {
 function setTxCategory(t, cid, { offerRule = true } = {}) {
   t.categoryId = cid || null;
   touch();
-  if (offerRule && cid) {
+  if (offerRule && cid && !noPayee(suggestPattern(t.desc))) {   // a rule for just "CHECK" would catch every check
     const pat = suggestPattern(t.desc); const existing = matchRule(t.desc, t.amount);
     const same = D.transactions.filter(o => o !== t && !o.categoryId && normDesc(o.desc).includes(pat));
     if (!existing || existing.categoryId !== cid) {
@@ -2871,20 +2879,21 @@ function openReview() {
       <div class="hint" style="margin:6px 0 14px">${esc(fmtDay(t.date))} · ${esc(acctById[t.account]?.name || '')}</div>
       <label class="dlg-fld">Category<select id="rvCat">${catOptions(sug || '', { blankLabel: 'Choose a category…' })}</select></label>
       ${sug ? `<div class="hint" style="margin-top:6px">Suggested from earlier purchases at ${esc(mer)}.</div>` : ''}
-      <label class="rv-always"><input type="checkbox" id="rvAlways"> Always file “${esc(suggestPattern(t.desc))}” this way (creates a rule)</label>
+      ${noPayee(suggestPattern(t.desc)) ? '' : `<label class="rv-always"><input type="checkbox" id="rvAlways"> Always file “${esc(suggestPattern(t.desc))}” this way (creates a rule)</label>`}
       <div class="foot"><button class="btn ghost" id="rvStop">Stop for now</button><span class="spacer"></span><button class="btn" id="rvSkip">Skip</button><button class="btn primary" id="rvSave">Save</button></div>`;
     $('rvCat').focus();
     $('rvStop').onclick = close;
     $('rvSkip').onclick = () => { queue.push(queue.shift()); if (queue.length > 1) draw(); else toast('That\'s the only one left'); };
     $('rvSave').onclick = () => { const cid = $('rvCat').value; if (!cid) { toast('Pick a category first'); $('rvCat').focus(); return; }
       t.categoryId = cid; doneN++; let extra = 0;
-      if ($('rvAlways').checked) { const pat = suggestPattern(t.desc); const ex = D.rules.find(r => r.pattern.toUpperCase() === pat);
+      if ($('rvAlways')?.checked) { const pat = suggestPattern(t.desc); const ex = D.rules.find(r => r.pattern.toUpperCase() === pat);
         if (ex) ex.categoryId = cid; else D.rules.unshift({ id: uid('r'), pattern: pat, categoryId: cid });
         const before = D.transactions.filter(x => !x.categoryId).length; applyRulesToUncategorized(); extra = before - D.transactions.filter(x => !x.categoryId).length; doneN += extra;
         if (extra) toast(`Rule saved · ${extra} more filed`); }
       touch(); next(); };
   };
-  const onKey = (e) => { if (!$('reviewBg')) return; if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Enter' && $('rvSave')) { e.preventDefault(); $('rvSave').click(); } };
+  const onKey = (e) => { if (!$('reviewBg')) return; if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Enter' && $('rvSave') && !(document.activeElement?.tagName === 'BUTTON' && document.activeElement.id !== 'rvSave')) {   // Enter on Skip or Stop presses that button
+      e.preventDefault(); $('rvSave').click(); } };
   document.addEventListener('keydown', onKey, true);
   draw();
 }
@@ -3547,9 +3556,12 @@ function wireYearEnd() {
     D.settings.taxCats = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]; touch(); renderInsights(); setTimeout(() => { if ($('yeChips')) $('yeChips').hidden = false; }, 0); });
   $('yeExport').onclick = () => { const y = yearEndYear(); const ids = taxCats();
     const rows = [['Date', 'Category', 'Merchant', 'Description', 'Account', 'Amount']]; const totals = {};
-    for (const id of ids) { const set = new Set([id, ...childrenOf(id).map(k => k.id)]);
-      for (const t of D.transactions.filter(t => set.has(t.categoryId) && t.date.startsWith(y + '-')).sort((a, b) => a.date.localeCompare(b.date))) {
-        rows.push([t.date, catFullName(t.categoryId), merchantOf(t), t.desc, acctById[t.account]?.name || '', (-t.amount).toFixed(2)]); totals[id] = (totals[id] || 0) - t.amount; } }
+    for (const id of ids) { const set = new Set([id, ...childrenOf(id).map(k => k.id)]); const list = [];
+      for (const t of D.transactions) if (set.has(t.categoryId) && t.date.startsWith(y + '-')) list.push([t.date, catFullName(t.categoryId), merchantOf(t), t.desc, acctById[t.account]?.name || '', -t.amount]);
+      // amounts typed straight into Budget count in the totals too, so list them (by month: they have no day)
+      for (const [m, o] of Object.entries(D.monthly)) if (m.startsWith(y + '-')) for (const c of set) if (o[c]) list.push([m, catFullName(c), '', 'Manual amount entered in Budget', '', +o[c]]);
+      list.sort((p, q) => p[0].localeCompare(q[0]));
+      for (const r of list) { totals[id] = round2((totals[id] || 0) + r[5]); rows.push([...r.slice(0, 5), r[5].toFixed(2)]); } }
     rows.push([]); rows.push(['', 'Totals']); ids.forEach(id => rows.push(['', catById[id].name, '', '', '', (totals[id] || 0).toFixed(2)]));
     rows.push(['', 'Total', '', '', '', Object.values(totals).reduce((a, b) => a + b, 0).toFixed(2)]);
     const csvCell = (v) => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
