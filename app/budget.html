@@ -2210,7 +2210,7 @@ function renderSettings() {
 
 /* ---------------- SANDBOX BUDGET (made-up family to explore the app) ---------------- */
 /* Built on this computer the first time the app runs: a year of invented transactions for a typical two-income
-   family, ending today. Nothing in it is real. "Refresh sandbox data" in the budget menu rebuilds it up to today. */
+   family, ending today. Nothing in it is real. Reset Sandbox (banner at the top of Settings) rebuilds it up to today. */
 const SANDBOX_ID = 'sandbox';
 function buildSandbox() {
   let seed = 20261220; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
@@ -2367,14 +2367,6 @@ async function putSandbox() {
   if (r.ok && !BUDGETS.some(b => b.id === SANDBOX_ID)) BUDGETS.push({ id: SANDBOX_ID, name: 'Sandbox' });
   return r.ok;
 }
-async function refreshSandbox() {
-  closeWho();
-  const a = await dialog('<h3>Refresh the Sandbox?</h3><div>This replaces the Sandbox with a fresh year of made-up data ending today. Any changes made in the Sandbox are lost. Your own budgets are not touched.</div>',
-    [{ label: 'Cancel', value: null }, { label: 'Refresh', value: 1, primary: true }]);
-  if (!a.value) return;
-  pendingSave = false; try { localStorage.removeItem(CACHE_KEY + ':' + SANDBOX_ID); } catch {}
-  if (await putSandbox()) location.reload(); else toast('Could not refresh the Sandbox.');
-}
 
 /* ---------------- TOWNS YOU SHOP IN (picked from a list; used to tidy merchant names) ---------------- */
 /* US places with 1,000+ people, by state. Town data © GeoNames (geonames.org), CC BY 4.0 */
@@ -2491,12 +2483,10 @@ function renderWhoMenu() {
   $('whoMenu').innerHTML = `<div class="lbl">Budgets</div>` +
     list.map(b => `<button data-bid="${esc(b.id || '')}"><span class="chk">${b.id === BID ? '✓' : ''}</span>${esc(b.name || 'Untitled budget')}${b.id === SANDBOX_ID ? '<span class="sb-tag">Made-up data</span>' : ''}</button>`).join('') +
     `<hr>` + (serverMode ? `<button id="wmNew"><span class="chk">+</span>Create a new budget</button>` : '') +
-    `<button id="wmSetup"><span class="chk"></span>Run setup wizard</button>` +
-    (BID === SANDBOX_ID ? `<button id="wmSbReset"><span class="chk">↻</span>Refresh sandbox data</button>` : '');
+    `<button id="wmSetup"><span class="chk"></span>Run setup wizard</button>`;
   $('whoMenu').querySelectorAll('[data-bid]').forEach(b => b.onclick = () => switchBudget(b.dataset.bid));
   if ($('wmNew')) $('wmNew').onclick = createBudget;
   if ($('wmSetup')) $('wmSetup').onclick = () => { closeWho(); openSetup(); };
-  if ($('wmSbReset')) $('wmSbReset').onclick = refreshSandbox;
 }
 function closeWho() { $('whoWrap')?.classList.remove('open'); }
 function dialog(html, buttons) {

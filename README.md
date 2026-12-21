@@ -37,7 +37,7 @@ Updating the app (installing a newer setup) never touches this folder.
 - **Local hosting:** the network button shares the budget with phones and computers on the same Wi-Fi. The first time, it asks for a PIN that other devices must enter, and Windows asks once to allow network sharing. Click it again to stop. Windows must treat the network as Private.
 - **Saving:** automatic. Changes save every minute and when the window closes; the top bar shows when it last saved.
 - **Undo:** Ctrl+Z undoes the last change, Ctrl+Y redoes it.
-- **Sandbox:** every install gets a "Sandbox" budget (marked Made-up data in the budget menu): a year of invented transactions for a typical two-income family, to explore the app without real data. "Refresh sandbox data" in that menu rebuilds it up to today.
+- **Sandbox:** every install gets a "Sandbox" budget (marked Made-up data in the budget menu): a year of invented transactions for a typical two-income family, to explore the app without real data. **Reset Sandbox** in the banner at the top of Settings rebuilds it up to today.
 - **Merchant logos:** about 240 common stores and billers are matched to their websites out of the box. Any other merchant is looked up once (official site via DuckDuckGo, icon via Google); if no official site is found it keeps its letter badge. Results are remembered in `logo-lookups.json` and icons in `logos\` in the data folder.
 - **Towns you shop in** (Settings → Household): pick from the list of US towns; those names are trimmed off the end of store names in statements.
 - **Bank files recognized automatically:** Chase, Apple Card, American Express, Discover, Citi, Capital One. Others work too; you pick the columns once and they're remembered.
