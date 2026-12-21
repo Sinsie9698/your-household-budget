@@ -306,6 +306,26 @@ while ($listener.IsListening) {
       }
     }
     elseif ($path -eq '/api/version') { SendText $res 200 ('{"version":"' + (DataVersion (BudgetFile $bid)) + '"}') }
+    elseif ($path -eq '/api/backups') {
+      # the daily backups of this budget, newest first (each is the budget as it was before that day's first save)
+      $null = BudgetFile $bid; $dir = Join-Path $backupRoot $bid
+      $list = @(if (Test-Path $dir) { Get-ChildItem $dir -Filter 'budget-*.json' | Sort-Object Name -Descending | ForEach-Object { @{ file = $_.Name; bytes = $_.Length; saved = $_.LastWriteTime.ToString('s') } } })
+      SendText $res 200 (J @{ backups = $list })
+    }
+    elseif ($path -eq '/api/restore' -and $req.HttpMethod -eq 'POST') {
+      $name = [string]$req.QueryString['f']; $f = BudgetFile $bid; $src = Join-Path (Join-Path $backupRoot $bid) $name
+      if ($req.Headers['X-Budget-App'] -ne '1') { SendText $res 403 '{"error":"forbidden"}' }
+      elseif ($name -notmatch '^budget-[0-9A-Za-z-]{10,40}\.json$' -or -not (Test-Path $src)) { SendText $res 404 '{"error":"no such backup"}' }
+      else {
+        try {
+          $null = [System.IO.File]::ReadAllText($src, $utf8) | ConvertFrom-Json   # never restore a broken file
+          # keep the current version first, so a restore can itself be undone from the same list
+          if (Test-Path $f) { Copy-Item $f (Join-Path (Join-Path $backupRoot $bid) ('budget-' + (Get-Date -Format 'yyyy-MM-dd') + '-before-restore-' + (Get-Date -Format 'HHmmss') + '.json')) }
+          Copy-Item $src $f -Force; Log ('Restored ' + $bid + ' from ' + $name)
+          SendText $res 200 '{"ok":true}'
+        } catch { SendText $res 500 (J @{ error = $_.Exception.Message }) }
+      }
+    }
     elseif ($path -eq '/api/data' -and $req.HttpMethod -eq 'GET') {
       $f = BudgetFile $bid
       if (Test-Path $f) { $res.Headers.Add('X-Data-Version', (DataVersion $f)); Send $res 200 ([System.IO.File]::ReadAllBytes($f)) 'application/json; charset=utf-8' }

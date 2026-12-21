@@ -44,6 +44,10 @@ Updating the app (installing a newer setup) never touches this folder.
 - **Towns Frequented** (Settings → Household): pick from the list of US towns. Those names are trimmed off the end of store names in statements, so small local businesses are recognized however the bank writes them: tidy names, the category you've used for that store before (when no rule matches), and a better logo search.
 - **Targets:** click a category's Target in Budget to set your monthly goal. Insights suggests targets you can apply with one click.
 - **Rules** apply to uncategorized transactions as soon as you save them.
+- **Getting started** checklist on the Dashboard (import, categorize, targets, balances) until each step is done; it can be hidden.
+- **Review uncategorized:** one transaction at a time with a suggested category and an optional "always do this" rule (Dashboard, Needs attention, or the Ledger button).
+- **Targets** card on the Dashboard: spending vs. each monthly target for the selected month (green on track, yellow close, red over).
+- **Restore a backup** (Settings → Data file): pick one of the last 60 daily copies; the current version is kept first so a restore can be undone.
 - **Forecast assumptions** (inflation, pace vs targets, bonus pay) are in Settings.
 - **Bank files recognized automatically:** Chase, Apple Card, American Express, Discover, Citi, Capital One. Others work too; you pick the columns once and they're remembered.
 
