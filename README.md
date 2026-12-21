@@ -13,9 +13,6 @@ When a newer release is published here, the app says **Update available** the fi
 - `installer\` – the Inno Setup script that turns `app\` into a setup .exe
 - `.github\workflows\release.yml` – builds and publishes the installer for each version tag
 
-## Try it without installing
-Double-click `app\Your Household Budget.vbs`.
-
 ## Where data lives
 `%APPDATA%\Your Household Budget`
 - `budgets\` – one file per budget
