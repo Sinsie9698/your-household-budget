@@ -8,11 +8,6 @@ Download **YourHouseholdBudget-Setup-x.y.z.exe** from the [latest release](https
 ## Updates
 When a newer release is published here, the app says **Update available** the first time it opens and keeps an **Update available** button next to the saved time. **Update now** downloads the new installer from this repo's Releases, installs it quietly and reopens the app. Budgets aren't touched.
 
-## Publishing a new version (maintainer)
-1. Change the files in `app\`.
-2. Commit, then push a tag with the new version, for example `v1.1.0`.
-3. GitHub Actions (`.github/workflows/release.yml`) builds the installer and publishes the release. Installed copies see it within a few hours, or the next time they're opened.
-
 ## Folders
 - `app\` – everything that gets installed (the app page, the small local server, logos, icon, `version.txt`, `update.json` = which GitHub repo to check for updates)
 - `installer\` – the Inno Setup script that turns `app\` into a setup .exe
