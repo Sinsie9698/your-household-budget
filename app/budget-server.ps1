@@ -131,13 +131,16 @@ function Save-Icon([string]$domain) {
     $ok = $img.Width -gt 16; if ($ok) { $img.Save($f, [System.Drawing.Imaging.ImageFormat]::Png) }; $img.Dispose(); return $ok
   } catch { return $false }
 }
-function Find-Logo([string]$name) {
-  $key = $name.Trim().ToLowerInvariant()
+function Find-Logo([string]$name, [string]$town = '') {
+  # with a town (from Towns Frequented), a local business the plain name doesn't find is searched again as "name town"
+  $key = $name.Trim().ToLowerInvariant(); if ($town) { $key += '|' + $town.Trim().ToLowerInvariant() }
   if ($lookups.ContainsKey($key)) { return $lookups[$key] }
   $domain = ''
   try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $q = [uri]::EscapeDataString($name)
+    foreach ($query in @($name) + @($(if ($town) { "$name $town" }))) {
+    if ($domain) { break }
+    $q = [uri]::EscapeDataString($query)
     $c = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 6 -UserAgent 'YourHouseholdBudget/1.0' -Uri "https://api.duckduckgo.com/?q=$q&format=json&no_html=1&skip_disambig=1&no_redirect=1").Content
     if ($c -is [byte[]]) { $c = [System.Text.Encoding]::UTF8.GetString($c) }
     $r = $c | ConvertFrom-Json
@@ -150,6 +153,7 @@ function Find-Logo([string]$name) {
       $compact = ($name.ToLowerInvariant() -replace '[^a-z0-9]', '')
       $match = ($label.Length -ge 3) -and (($compact.Contains($label)) -or ($words | Where-Object { $label.Contains($_) }).Count -gt 0)
       if ($match -and (Save-Icon $hostName)) { $domain = $hostName }
+    }
     }
   } catch { Log ('Logo lookup failed for ' + $name + ': ' + $_.Exception.Message); return '' }   # not cached, so it's tried again next time
   $lookups[$key] = $domain
@@ -250,8 +254,8 @@ while ($listener.IsListening) {
       if ($req.Headers['X-Budget-App'] -ne '1') { SendText $res 403 '{"error":"forbidden"}' } else { $config.sandbox = $true; Save-Config; SendText $res 200 '{"ok":true}' }
     }
     elseif ($path -eq '/api/logo-find') {
-      $n = [string]$req.QueryString['name']
-      if (-not $n -or $n.Length -gt 60) { SendText $res 400 '{"error":"bad name"}' } else { SendText $res 200 (J @{ domain = (Find-Logo $n) }) }
+      $n = [string]$req.QueryString['name']; $tw = [string]$req.QueryString['town']; if ($tw.Length -gt 60) { $tw = '' }
+      if (-not $n -or $n.Length -gt 60) { SendText $res 400 '{"error":"bad name"}' } else { SendText $res 200 (J @{ domain = (Find-Logo $n $tw) }) }
     }
     elseif ($path -eq '/api/update-info') { SendText $res 200 (J (Get-UpdateInfo ([bool]$req.QueryString['force']))) }
     elseif ($path -eq '/api/update' -and $req.HttpMethod -eq 'POST') {

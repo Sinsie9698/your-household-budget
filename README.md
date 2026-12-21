@@ -32,8 +32,8 @@ Double-click `app\Your Household Budget.vbs`.
 Updating the app (installing a newer setup) never touches this folder.
 
 ## Using it
-- **First run:** the setup wizard asks for a budget name, who gets paid and how often, accounts, starting balances, then your first CSV import.
-- **Top-right:** "Signed on as …" menu (switch budgets, create a new budget, run the setup wizard), the network button for local hosting, and the settings cog.
+- **First run:** Run Setup asks for a budget name, who gets paid and how often, accounts (with optional goals), starting balances, which starter categories to keep, then your first CSV import.
+- **Top-right:** "Signed on as …" menu (switch budgets, create a new budget, Run Setup), the network button for local hosting, and the settings cog.
 - **Local hosting:** the network button shares the budget with phones and computers on the same Wi-Fi. The first time, it asks for a PIN that other devices must enter, and Windows asks once to allow network sharing. Click it again to stop. Windows must treat the network as Private.
 - **Saving:** automatic. Changes save every minute and when the window closes; the top bar shows when it last saved.
 - **Undo:** Ctrl+Z undoes the last change, Ctrl+Y redoes it.
@@ -41,7 +41,10 @@ Updating the app (installing a newer setup) never touches this folder.
 - **Moving or backing up a budget:** Settings → Data file → **Export Your Household Budget** saves the open budget as a `.yhb` file. On another computer, choose **Import a .yhb file** on the first setup screen, or **Import a budget file** in Settings (it's added as a new budget).
 - **Adding a logo:** hover any letter badge without a picture and click it to upload a picture or paste an image link. The logo is saved inside the budget, so it travels with exports.
 - **Merchant logos:** about 240 common stores and billers are matched to their websites out of the box. Any other merchant is looked up once (official site via DuckDuckGo, icon via Google); if no official site is found it keeps its letter badge. Results are remembered in `logo-lookups.json` and icons in `logos\` in the data folder.
-- **Towns you shop in** (Settings → Household): pick from the list of US towns; those names are trimmed off the end of store names in statements.
+- **Towns Frequented** (Settings → Household): pick from the list of US towns. Those names are trimmed off the end of store names in statements, so small local businesses are recognized however the bank writes them: tidy names, the category you've used for that store before (when no rule matches), and a better logo search.
+- **Targets:** click a category's Target in Budget to set your monthly goal. Insights suggests targets you can apply with one click.
+- **Rules** apply to uncategorized transactions as soon as you save them.
+- **Forecast assumptions** (inflation, pace vs targets, bonus pay) are in Settings.
 - **Bank files recognized automatically:** Chase, Apple Card, American Express, Discover, Citi, Capital One. Others work too; you pick the columns once and they're remembered.
 
 ## Credits

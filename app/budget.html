@@ -74,7 +74,7 @@ nav.tabs button.active { background: var(--accent-soft); color: var(--accent); }
 .dot.ok { background: #0ca30c; } .dot.warn { background: #fab219; } .dot.err { background: #d03b3b; }
 
 /* ---------- layout ---------- */
-main { padding: 20px; max-width: 1600px; margin: 0 auto; }
+main { padding: 20px; margin: 0; }   /* full window width */
 .view { display: none; } .view.active { display: block; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
 .card h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
@@ -155,6 +155,7 @@ table.tx td.desc { max-width: 420px; }
 table.tx td.desc .d1 { font-weight: 500; }
 table.tx td.desc .d2 { color: var(--muted); font-size: 12px; }
 table.tx select { min-height: 28px; padding: 2px 6px; max-width: 220px; }
+#txTable td.n, #txTable th.n { padding-right: 28px; }   /* room between Amount and Category */
 tr.uncat td { background: color-mix(in srgb, #fab219 8%, transparent); }
 tr.xfer td { color: var(--muted); }
 tr.dup td { opacity: .5; }
@@ -201,8 +202,11 @@ details.help summary { cursor: pointer; color: var(--accent); }
 table.grid-t { font-size: 13px; }
 table.grid-t th, table.grid-t td { padding: 4px 8px; }
 table.grid-t td.n { min-width: 0; }
-#nwTable td:first-child { min-width: 250px; white-space: nowrap; }
-#nwTable input.cell { min-width: 84px; }
+/* Net worth fits the window: no sideways scroll bar (text shrinks a little on smaller windows) */
+#nwTable { width: 100%; font-size: clamp(10.5px, 0.72vw, 12.5px); }
+#nwTable td, #nwTable th { padding-left: 4px; padding-right: 4px; }
+#nwTable td:first-child { min-width: 150px; max-width: 240px; white-space: normal; }
+#nwTable input.cell { min-width: 0; padding: 3px 2px; font-size: inherit; font-family: inherit; }
 .toolbar select { max-width: 230px; }
 
 /* drill-down */
@@ -491,12 +495,19 @@ table.rt-t tr.rt-off td { opacity: .45; } table.rt-t tr.rt-off td:last-child { o
 table.rt-t td .gdot { margin-right: 8px; }
 .rt-cell { color: var(--accent); font-weight: 600; } .rt-cell::before { content: '✦ '; font-size: 10px; }
 .rt-tb { gap: 8px; }
+.trend-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.trend-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 6px 3px 10px; font-size: 12.5px; background: var(--surface); }
+.trend-chip button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; padding: 0 2px; } .trend-chip button:hover { color: var(--bad); }
+td.tgt-cell { cursor: pointer; } td.tgt-cell:hover { outline: 1px dashed var(--accent); outline-offset: -3px; }
+td.tgt-cell:empty:hover::after { content: 'Set'; color: var(--accent); font-size: 11px; }
+input.tgt-in { width: 70px; padding: 2px 4px; font: inherit; text-align: right; }
 
 /* forecast */
 td.proj, table.grid-t td.proj { color: var(--muted); font-style: italic; background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--accent) 7%, transparent) 6px 7px); }
 th.proj-h { color: var(--muted); }
 .fc-banner { padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; color: var(--ink-2); border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .fc-banner b { color: var(--ink); }
+.fc-assume-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
 .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; margin-top: 10px; }
 .fc-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--ink-2); }
 .fc-grid label.fc-sw { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
@@ -746,12 +757,25 @@ h2 .help { vertical-align: 5px; }
 .setup label.fld { display: block; font-weight: 500; margin: 0 0 12px; }
 .setup label.fld input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; }
 .setup table { width: 100%; border-collapse: collapse; }
+.su-cg { margin-bottom: 12px; } .su-cg-h { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.su-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.su-chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12.5px; cursor: pointer; text-decoration: line-through; }
+.su-chip.on { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); color: var(--ink); text-decoration: none; }
+.su-chip.on::before { content: '✓ '; color: var(--accent); }
 .setup th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12.5px; padding: 4px 6px; }
 .setup td { padding: 4px 6px; }
 .setup td input, .setup td select { width: 100%; box-sizing: border-box; }
 .setup .foot { display: flex; gap: 8px; margin-top: 20px; align-items: center; }
 .setup .foot .spacer { flex: 1; }
-.hh-t td input, .hh-t td select { width: 100%; box-sizing: border-box; min-width: 0; }
+.hh-t td input, .hh-t td select { width: 100%; box-sizing: border-box; min-width: 0 !important; }
+/* Earners table fits the card: no sideways scroll bar */
+#hhBody .table-wrap { overflow-x: hidden; }
+.hh-t { width: 100%; table-layout: fixed; }
+.hh-t th, .hh-t td { padding-left: 4px !important; padding-right: 4px !important; }
+.hh-t th:nth-child(1) { width: 20%; } .hh-t th:nth-child(2) { width: 21%; } .hh-t th:nth-child(3) { width: 13%; }
+.hh-t th:nth-child(4) { width: 20%; } .hh-t th:nth-child(5) { width: auto; } .hh-t th:nth-child(6) { width: 34px; }
+.hh-t th { white-space: normal; }
+.hh-t select, .hh-t input[type=date] { font-size: 12.5px; padding-left: 4px; padding-right: 2px; }
 </style></head><body>
 <header class="top">
   <div class="top-row">
@@ -813,8 +837,8 @@ h2 .help { vertical-align: 5px; }
     <div class="card" style="margin-top:16px">
       <div class="toolbar" style="margin-bottom:4px">
         <h3 style="margin:0">Category history</h3>
-        <select id="trendCat"></select>
-        <div class="seg" id="trendMode"><button data-m="year" class="active">By year</button><button data-m="month">By month</button></div>
+        <div class="trend-chips" id="trendChips"></div>
+        <select id="trendCat" title="Add up to 5 lines to compare"></select>
       </div>
       <div class="sub" id="trendSub"></div>
       <div class="chart-box"><canvas id="chTrend"></canvas></div>
@@ -826,17 +850,15 @@ h2 .help { vertical-align: 5px; }
     <div class="toolbar">
       <h2>Budget</h2>
       <label class="inline">Year <select id="gridYear"></select></label>
-      <label class="inline"><input type="checkbox" id="gridArchived"> Show empty archived categories</label>
       <label class="inline">Expand shows <span class="seg" id="gridExpand"><button data-m="loc" class="active">Locations A–Z</button><button data-m="sub">Subcategories</button></span></label>
       <label class="inline">Sort categories <select id="gridSortCat"></select></label>
       <label class="inline">Sort locations <select id="gridSortLoc"></select></label>
       <button class="btn small" id="btnSections" title="Collapse or expand every section">Collapse sections</button>
-      <label class="inline rt-tb" title="Use the recommended monthly targets from Insights in the Target column"><span class="switch"><input type="checkbox" id="gridRecT"><span></span></span>Recommended targets</label>
       <button class="btn small" id="btnCollapseAll" title="Close every expanded category">Close categories</button>
       <div class="spacer"></div>
-      <button class="btn" id="btnExportYear">Export year CSV</button>
+      <button class="btn" id="btnExportYear">Export to CSV</button>
     </div>
-    <div class="hint" style="margin-bottom:8px">Click a section header (Income, Housing…) to collapse it to just its total. Click a category name to expand it. Click any amount to see its transactions or enter a manual amount. A • means the cell mixes a manual amount with imported transactions, so check it isn't counted twice. The current month is marked <b>so far</b> and isn't counted in Total or Avg/mo until it ends.</div>
+    <div class="hint" style="margin-bottom:8px">Click a section header (Income, Housing…) to collapse it to just its total. Click a category name to expand it. Click any amount to see its transactions or enter a manual amount. Click a Target to set your monthly goal for that category. A • means the cell mixes a manual amount with imported transactions, so check it isn't counted twice. The current month is highlighted yellow and isn't counted in Total or Avg/mo until it ends.</div>
     <div class="table-wrap" style="max-height: calc(100vh - 190px)"><table class="grid-t" id="gridTable"></table></div>
   </section>
 
@@ -849,8 +871,7 @@ h2 .help { vertical-align: 5px; }
       <select id="txCat"></select>
       <input type="search" id="txSearch" placeholder="Search description…" style="width:220px">
       <div class="spacer"></div>
-      <button class="btn" id="btnApplyRules">Apply rules to uncategorized</button>
-      <button class="btn primary" id="btnAddTx">+ Add transaction</button>
+      <button class="btn primary" id="btnAddTx">+ Add Manual Transaction</button>
     </div>
     <div class="toolbar" id="txBulk" style="display:none">
       <span id="txSelCount" class="pill blue"></span>
@@ -910,6 +931,7 @@ h2 .help { vertical-align: 5px; }
       <div class="card"><h3>Profile<span class="help" tabindex="0" data-tip="Your budget's name, the picture next to it in the top-left corner, and the color theme. These are saved with this budget.">?</span></h3><div id="profBody"></div></div>
       <div class="card"><h3>Household<span class="help" tabindex="0" data-tip="Who in the household gets paid, how often, and about how much each check is. The Forecast uses this to project income. Leave Per check blank to use the typical amount from your imported paychecks.">?</span></h3><div id="hhBody"></div></div>
     </div>
+    <div class="card" id="fcSetCard" style="margin-bottom:16px"><h3>Forecast assumptions<span class="help" tabindex="0" data-tip="How the Forecast tab projects the months ahead: how fast prices rise, whether spending follows your current pace or your targets, and whether bonus pay is counted.">?</span></h3><div id="fcSetBody"></div></div>
     <div class="grid g2">
       <div class="card">
         <h3>Data file<span class="help" tabindex="0" data-tip="Where this budget is saved. It saves automatically every minute and when you close the app, and keeps a dated backup each day. Export saves this budget as a .yhb file you can keep as a backup or open on another computer. Import adds a budget from a .yhb file without changing your other budgets.">?</span></h3>
@@ -1485,12 +1507,21 @@ function queueLogoLookup(name) {
   LOGO_Q.asked.add(name); LOGO_Q.queue.push(name);
   clearTimeout(LOGO_Q.start); LOGO_Q.start = setTimeout(runLogoLookups, 1500);
 }
+/** the Towns Frequented entry a merchant's statements mention (helps find small local businesses) */
+function merchantTown(name) {
+  const towns = (HH().towns || []); if (!towns.length) return '';
+  const keys = towns.map(s => [s, townName(s).toUpperCase()]);
+  for (const t of D.transactions) { if (merchantOf(t) !== name) continue; const d = normDesc(t.desc);
+    const hit = keys.find(([, k]) => d.includes(' ' + k)); if (hit) return hit[0]; }
+  return towns.length === 1 ? towns[0] : '';
+}
 async function runLogoLookups() {
   if (LOGO_Q.busy) return; LOGO_Q.busy = true; let found = 0;
   while (LOGO_Q.queue.length) {
     const name = LOGO_Q.queue.shift();
     try {
-      const r = await fetch('api/logo-find?name=' + encodeURIComponent(name), { cache: 'no-store' }); if (!r.ok) continue;
+      const town = merchantTown(name);
+      const r = await fetch('api/logo-find?name=' + encodeURIComponent(name) + (town ? '&town=' + encodeURIComponent(town) : ''), { cache: 'no-store' }); if (!r.ok) continue;
       const j = await r.json(); if (j.domain && !D.merchantLogos[name]) { D.merchantLogos[name] = j.domain; found++; }
     } catch {}
   }
@@ -1589,35 +1620,36 @@ function renderDash() {
   renderTrend();
   renderAttention(m);
 }
+/* Category history: by month, up to 5 lines, one color each */
+const TREND_MAX = 5;
+let trendSel = (() => { try { const v = JSON.parse(localStorage.getItem('your-household-budget-trend') || 'null'); return Array.isArray(v) && v.length ? v.slice(0, TREND_MAX) : ['type:expense']; } catch { return ['type:expense']; } })();
+function saveTrendSel() { try { localStorage.setItem('your-household-budget-trend', JSON.stringify(trendSel)); } catch {} }
+function trendLabel(v) { const [kind, id] = v.split(':');
+  if (kind === 'type') return id === 'expense' ? 'Total expenses' : id === 'income' ? 'Total income' : 'Savings';
+  if (kind === 'group') { const g = D.groups.find(x => x.id === id); return g ? g.name + ' (all)' : null; }
+  const c = catById[id]; return c ? catFullName(c.id) : null; }
 function renderTrend() {
-  const sel = $('trendCat');
-  const cur = sel.value || 'type:expense';
-  let h = `<optgroup label="Totals"><option value="type:expense">Total expenses</option><option value="type:income">Total income</option><option value="type:savings">Savings (income − expenses)</option></optgroup>`;
-  h += '<optgroup label="Groups">' + D.groups.map(g => `<option value="group:${g.id}">${esc(g.name)} (all)</option>`).join('') + '</optgroup>';
-  for (const g of D.groups) h += `<optgroup label="${esc(g.name)}">` + orderedCats(g.id).map(c => `<option value="cat:${c.id}">${c.parentId ? '\u00a0\u00a0↳ ' : ''}${esc(c.name)}${c.archived ? ' (archived)' : ''}</option>`).join('') + '</optgroup>';
-  sel.innerHTML = h; sel.value = cur;
-  const [kind, id] = sel.value.split(':');
-  const val = (m) => kind === 'cat' ? catRollup(m, id) : kind === 'group' ? groupTotal(m, id) : id === 'savings' ? income(m) - expense(m) : typeTotal(m, id);
-  const mode = $('trendMode').querySelector('.active').dataset.m;
-  const p = palette();
-  const ms = monthsWithData(); if (!ms.length) return;
-  if (mode === 'year') {
-    const ys = [...new Set(ms.map(m => +m.slice(0, 4)))].sort();
-    const data = ys.map(y => round2(Array.from({ length: 12 }, (_, i) => mkey(y, i + 1)).filter(k => !isPartial(k)).reduce((a, k) => a + val(k), 0)));
-    const avgs = ys.map((y, i) => { const n = monthsElapsed(y) || 12; return round2(data[i] / n); });
-    const cy = new Date().getFullYear();
-    $('trendSub').textContent = `Annual totals. ${cy} is year-to-date. Hover a bar to see the monthly average.`;
-    mkChart('chTrend', { type: 'bar', data: { labels: ys.map(y => y === cy ? `${y} YTD (thru ${MONTHS[Math.max(0, new Date().getMonth() - 1)]})` : String(y)), datasets: [
-      { label: 'Total', data, backgroundColor: ys.map(y => y === cy ? p.nw + '88' : p.nw), borderRadius: 10, borderSkipped: false, maxBarThickness: 44 }] },
-      options: { ...baseChartOpts(p), plugins: { ...baseChartOpts(p).plugins, tooltip: { ...baseChartOpts(p).plugins.tooltip, callbacks: {
-        label: c => ` Total: ${fmt(c.parsed.y)}`, afterLabel: c => ` Monthly avg: ${fmt(avgs[c.dataIndex])}` } } } } });
-  } else {
-    const done = ms.filter(k => !isPartial(k)); const first = done[0], last = done[done.length - 1]; const all = []; for (let k = first; k <= last; k = addMonths(k, 1)) all.push(k);
-    $('trendSub').textContent = 'Every month on record';
-    mkChart('chTrend', { type: 'line', data: { labels: all.map(k => mlabel(k)), datasets: [
-      { label: 'Amount', data: all.map(val), borderColor: p.nw, backgroundColor: p.nw + '22', fill: true, borderWidth: 3, pointRadius: 0, pointHoverRadius: 5, tension: .3 }] },
-      options: baseChartOpts(p) });
+  trendSel = trendSel.filter(v => trendLabel(v)); if (!trendSel.length) trendSel = ['type:expense'];
+  const p = palette(); const col = (i) => p.s[i % p.s.length];
+  const sel = $('trendCat'); const full = trendSel.length >= TREND_MAX;
+  const opt = (v, l) => trendSel.includes(v) ? '' : `<option value="${v}">${l}</option>`;
+  let h = `<option value="">${full ? 'Up to 5 lines' : '+ Add a line…'}</option>`;
+  if (!full) {
+    h += `<optgroup label="Totals">${opt('type:expense', 'Total expenses')}${opt('type:income', 'Total income')}${opt('type:savings', 'Savings (income − expenses)')}</optgroup>`;
+    h += '<optgroup label="Groups">' + D.groups.map(g => opt('group:' + g.id, esc(g.name) + ' (all)')).join('') + '</optgroup>';
+    for (const g of D.groups) h += `<optgroup label="${esc(g.name)}">` + orderedCats(g.id).map(c => opt('cat:' + c.id, `${c.parentId ? '\u00a0\u00a0↳ ' : ''}${esc(c.name)}${c.archived ? ' (archived)' : ''}`)).join('') + '</optgroup>';
   }
+  sel.innerHTML = h; sel.value = ''; sel.disabled = full;
+  $('trendChips').innerHTML = trendSel.map((v, i) => `<span class="trend-chip"><span class="gdot" style="background:${col(i)}"></span>${esc(trendLabel(v))}${trendSel.length > 1 ? `<button data-rm="${esc(v)}" title="Remove this line">×</button>` : ''}</span>`).join('');
+  const valOf = (v) => { const [kind, id] = v.split(':'); return (m) => kind === 'cat' ? catRollup(m, id) : kind === 'group' ? groupTotal(m, id) : id === 'savings' ? income(m) - expense(m) : typeTotal(m, id); };
+  const ms = monthsWithData(); if (!ms.length) return;
+  const done = ms.filter(k => !isPartial(k)); if (!done.length) return;
+  const first = done[0], last = done[done.length - 1]; const all = []; for (let k = first; k <= last; k = addMonths(k, 1)) all.push(k);
+  $('trendSub').textContent = trendSel.length > 1 ? 'Every month on record. Hover to compare the lines.' : 'Every month on record';
+  const one = trendSel.length === 1;
+  mkChart('chTrend', { type: 'line', data: { labels: all.map(k => mlabel(k)), datasets: trendSel.map((v, i) => { const f = valOf(v);
+    return { label: trendLabel(v), data: all.map(k => round2(f(k))), borderColor: col(i), backgroundColor: col(i) + '22', fill: one, borderWidth: one ? 3 : 2.5, pointRadius: 0, pointHoverRadius: 5, tension: .3 }; }) },
+    options: { ...baseChartOpts(p), interaction: { mode: 'index', intersect: false } } });
 }
 function renderAttention(m) {
   const items = [];
@@ -1662,15 +1694,15 @@ const sectionsClosed = new Set((() => { try { return JSON.parse(localStorage.get
 function saveSections() { try { localStorage.setItem('budget-sections-closed', JSON.stringify([...sectionsClosed])); } catch {} }
 let gridExpandMode = (() => { try { return localStorage.getItem('budget-expand-mode') || 'loc'; } catch { return 'loc'; } })();
 function renderGrid() {
-  if ($('gridRecT')) $('gridRecT').checked = !!D.settings?.recTargets?.on;
   const ys = yearsAvailable(); if (fcSettings().grid && !ys.includes(+fcEnd().slice(0, 4))) ys.unshift(+fcEnd().slice(0, 4));
   const sel = $('gridYear'); const want = +sel.value || ys.find(y => monthsElapsed(y)) || ys[0];
   sel.innerHTML = ys.map(y => `<option value="${y}" ${y === want ? 'selected' : ''}>${y}${String(y) > todayKey().slice(0, 4) ? ' (forecast)' : ''}</option>`).join('');
   const y = +sel.value; const ms = Array.from({ length: 12 }, (_, i) => mkey(y, i + 1));
   const elapsed = monthsElapsed(y) || 1;
   const A = agg(), MA = merchantAgg();
-  const showArch = $('gridArchived').checked;
-  let h = `<thead><tr><th>Category</th>${MONTHS.map((x, i) => isPartial(ms[i]) && ms[i] === todayKey() ? `<th class="n partial" title="This month hasn't ended, so it isn't counted in Total or Avg/mo yet">${x}<span class="so-far">so far</span></th>` : (fcSettings().grid && isFuture(ms[i]) ? `<th class="n proj-h" title="Projected (Forecast tab), not counted in totals">${x}<span class="so-far">proj.</span></th>` : `<th class="n">${x}</th>`)).join('')}<th class="n sum" title="Completed months only">Total</th><th class="n" title="Total ÷ ${elapsed} completed months">Avg/mo</th><th class="n" title="Monthly target">Target</th></tr></thead><tbody>`;
+  const showArch = false;   // archived categories only show in years they have amounts
+  $('btnExportYear').textContent = `Export ${y} to CSV`;
+  let h = `<thead><tr><th>Category</th>${MONTHS.map((x, i) => isPartial(ms[i]) && ms[i] === todayKey() ? `<th class="n partial" title="This month hasn't ended, so it isn't counted in Total or Avg/mo yet">${x}</th>` : (fcSettings().grid && isFuture(ms[i]) ? `<th class="n proj-h" title="Projected (Forecast tab), not counted in totals">${x}<span class="so-far">proj.</span></th>` : `<th class="n">${x}</th>`)).join('')}<th class="n sum" title="Completed months only">Total</th><th class="n" title="Total ÷ ${elapsed} completed months">Avg/mo</th><th class="n" title="Monthly target">Target</th></tr></thead><tbody>`;
   const projTd = (pv) => `<td class="n proj" title="Projected, not counted in any total">≈${fmt0(pv)}</td>`;
   let curGC = ''; const row = (cls, label, vals, extra = '', attrs = '') => `<tr class="${cls} ${curGC}" ${attrs}><td>${label}</td>${vals}${extra}</tr>`;
   const sumCols = (arr) => { const t = arr.reduce((a, b, i) => a + (isPartial(ms[i]) ? 0 : b), 0); return `<td class="n sum">${t ? fmt(t) : '–'}</td><td class="n">${t ? fmt(t / elapsed) : '–'}</td>`; };
@@ -1724,14 +1756,14 @@ function renderGrid() {
       const cells = vals.map((v, i) => { const m = ms[i]; const x = A[m]?.[c.id]; const tg = effTarget(c); const over = tg && g.type === 'expense' && v > tg;
         if (!v) { const pv = fcCell(m, c.id); if (pv) return projTd(pv); }
         return `<td class="n ${v ? '' : 'empty'} ${x?.manual && x?.txn ? 'has-manual' : ''}" data-m="${m}" data-c="${c.id}">${trend(v, i, avgC, g.type)}${v ? fmt(v) : '–'}</td>`; }).join('');
-      h += row((c.archived ? 'archived' : '') + (gridOpen.has(key) ? ' open' : ''), caret(key, canOpen) + `<span class="cname" data-toggle="${canOpen ? key : ''}">${esc(c.name)}</span>`, cells, sumCols(vals) + `<td class="n">${(() => { const tg = effTarget(c); if (!tg) return ''; const r = isRecTarget(c) && computeRecTargets()[c.id]; return r ? `<span class="rt-cell" title="Recommended: ${esc(r.why)}${c.budget ? ' (your own target: ' + fmt0(c.budget) + ')' : ''}">${fmt0(tg)}</span>` : fmt0(tg); })()}</td>`);
+      h += row((c.archived ? 'archived' : '') + (gridOpen.has(key) ? ' open' : ''), caret(key, canOpen) + `<span class="cname" data-toggle="${canOpen ? key : ''}">${esc(c.name)}</span>`, cells, sumCols(vals) + `<td class="n tgt-cell" data-tgt="${c.id}" title="Click to set a monthly target">${c.budget ? fmt0(c.budget) : ''}</td>`);
       if (!gridOpen.has(key)) continue;
       if (!kids.length || gridExpandMode === 'loc') { h += merchantRows(c.id, 1, true); continue; }
       for (const k of kids) {
         const kv = ms.map(m => catTotal(m, k.id)); const kkey = 'c:' + k.id; const kOpen = !!MA[k.id] || kv.some(Boolean);
         const avgK = rowAvg(kv);
         const kcells = kv.map((v, i) => `<td class="n ${v ? '' : 'empty'}" data-m="${ms[i]}" data-c="${k.id}">${trend(v, i, avgK, g.type)}${v ? fmt(v) : '–'}</td>`).join('');
-        h += row('sub-row' + (k.archived ? ' archived' : '') + (gridOpen.has(kkey) ? ' open' : ''), caret(kkey, kOpen) + `<span class="cname" data-toggle="${kOpen ? kkey : ''}">${esc(k.name)}</span>`, kcells, sumCols(kv) + `<td class="n">${k.budget ? fmt0(k.budget) : ''}</td>`);
+        h += row('sub-row' + (k.archived ? ' archived' : '') + (gridOpen.has(kkey) ? ' open' : ''), caret(kkey, kOpen) + `<span class="cname" data-toggle="${kOpen ? kkey : ''}">${esc(k.name)}</span>`, kcells, sumCols(kv) + `<td class="n tgt-cell" data-tgt="${k.id}" title="Click to set a monthly target">${k.budget ? fmt0(k.budget) : ''}</td>`);
         if (gridOpen.has(kkey)) h += merchantRows(k.id, 2);
       }
       const own = ms.map(m => catTotal(m, c.id));
@@ -1763,6 +1795,38 @@ function renderGrid() {
   $('btnSections').textContent = sectionsClosed.size >= D.groups.length ? 'Expand sections' : 'Collapse sections';
   const pi = ms.indexOf(todayKey());
   if (pi >= 0) $('gridTable').querySelectorAll('tbody tr').forEach(tr => { if (tr.cells.length > 13) tr.cells[pi + 1].classList.add('partial'); });
+}
+/* click a Target cell to type a monthly target (Enter or click away saves, Esc cancels, empty clears) */
+/* run the rules over every uncategorized transaction (done automatically whenever a rule is saved) */
+/* No rule? Use the category you've given that same store before. Store names are matched with the town
+   (from Towns Frequented) removed, so a local shop is recognized however the bank writes its location. */
+let _learn = null, _learnKey = '';
+function learnedCategory(desc) {
+  const key = ver + '|' + (HH().towns || []).join('|');
+  if (!_learn || _learnKey !== key) { _learnKey = key; const tally = {};
+    for (const t of D.transactions) { if (!t.categoryId || t.categoryId === XFER) continue; const m = cleanMerchant(t.desc); if (!m || m.length < 3) continue;
+      const c = (tally[m] ??= {}); c[t.categoryId] = (c[t.categoryId] || 0) + 1; }
+    _learn = {}; for (const [m, c] of Object.entries(tally)) { const best = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+      const tot = Object.values(c).reduce((a, b) => a + b, 0); if (best[1] / tot >= 0.75 && catById[best[0]]) _learn[m] = best[0]; } }
+  return _learn[cleanMerchant(desc)] || null;
+}
+function applyRulesToUncategorized() { let n = 0;
+  D.transactions.forEach(t => { if (!t.categoryId) { const r = matchRule(t.desc, t.amount); if (r) { t.categoryId = r.categoryId; n++; } } });
+  if (n) touch(); return n; }
+const ruleSavedNote = (n) => n ? ` · ${n} uncategorized transaction${n === 1 ? '' : 's'} filed` : '';
+function editTargetCell(td) {
+  const c = catById[td.dataset.tgt]; if (!c) return;
+  td.innerHTML = `<input class="tgt-in" type="text" inputmode="decimal" value="${c.budget || ''}" placeholder="$/mo">`;
+  const inp = td.querySelector('input'); inp.focus(); inp.select();
+  let done = false;
+  const finish = (save) => { if (done) return; done = true; inp.onblur = null; inp.onkeydown = null;
+    if (save) { const v = parseFloat(String(inp.value).replace(/[$,\s]/g, ''));
+      const nv = isFinite(v) && v > 0 ? round2(v) : null;
+      if ((c.budget || null) !== nv) { c.budget = nv; touch(); } }
+    renderGrid(); };
+  inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') finish(false); };
+  inp.onblur = () => finish(true);
+  inp.onclick = (e) => e.stopPropagation();
 }
 function openMerchantCell(m, cid, mer, roll) {
   const ids = new Set([cid, ...(roll ? childrenOf(cid).map(k => k.id) : [])]);
@@ -1850,7 +1914,8 @@ function renderTx() {
   ).sort((a, b) => b.date.localeCompare(a.date) || a.desc.localeCompare(b.desc));
   const shown = list.slice(0, 1000);
   let out = 0, inn = 0; list.forEach(t => { if (t.categoryId === XFER) return; if (t.amount < 0) out += t.amount; else inn += t.amount; });
-  $('txSummary').innerHTML = D.transactions.length ? `${list.length} transactions${list.length > shown.length ? ' (showing the newest 1,000)' : ''} · money in ${fmt(inn)} · money out ${fmt(-out)} (transfers excluded)` : '';
+  const nAcct = new Set(list.map(t => t.account).filter(Boolean)).size;
+  $('txSummary').innerHTML = D.transactions.length ? `${list.length.toLocaleString()} transaction${list.length === 1 ? '' : 's'} over ${nAcct} account${nAcct === 1 ? '' : 's'}${list.length > shown.length ? ' (showing the newest 1,000)' : ''}` : '';
   if (!D.transactions.length) {
     $('txTable').innerHTML = `<tr><td class="empty-state">No transactions yet. Go to <a href="#" onclick="switchView('import');return false">Import</a> to load a statement CSV, or add one by hand.</td></tr>`;
   } else {
@@ -1885,7 +1950,7 @@ function setTxCategory(t, cid, { offerRule = true } = {}) {
       toast(`Always file “${pat}” as ${catName(cid)}?`, [
         ['Create rule' + (same.length ? ` + apply to ${same.length}` : ''), () => {
           if (existing && existing.pattern.toUpperCase() === pat) existing.categoryId = cid; else D.rules.unshift({ id: uid('r'), pattern: pat, categoryId: cid });
-          same.forEach(o => o.categoryId = cid); touch(); renderView(); toast('Rule saved');
+          same.forEach(o => o.categoryId = cid); touch(); const n = applyRulesToUncategorized(); renderView(); toast('Rule saved' + ruleSavedNote(same.length + n));
         }]]);
     }
   }
@@ -1893,7 +1958,7 @@ function setTxCategory(t, cid, { offerRule = true } = {}) {
 function editTx(t) {
   const isNew = !t;
   t ??= { id: uid('t'), date: todayISO(), amount: 0, desc: '', account: D.accounts.find(a => !a.archived && a.kind === 'Checking')?.id || '', categoryId: null, note: '' };
-  openDrawer(isNew ? 'Add transaction' : 'Edit transaction', `
+  openDrawer(isNew ? 'Add manual transaction' : 'Edit transaction', `
     <div class="kv">
       <div>Date</div><div><input type="date" id="etDate" value="${t.date}"></div>
       <div>Description</div><div><input id="etDesc" value="${esc(t.desc)}" style="width:100%"></div>
@@ -2014,7 +2079,7 @@ function impRows() {
     const k = key(imp.account, x.date, x.amount, x.desc);
     x.dup = counts[k] > 0; if (x.dup) counts[k]--;
     const r = matchRule(x.desc, x.amount);
-    x.cat = imp.overrides[x.i] !== undefined ? imp.overrides[x.i] : (r ? r.categoryId : null);
+    x.cat = imp.overrides[x.i] !== undefined ? imp.overrides[x.i] : (r ? r.categoryId : learnedCategory(x.desc));
     x.include = imp.overrides['inc' + x.i] !== undefined ? imp.overrides['inc' + x.i] : !x.dup;
   }
   return out;
@@ -2160,7 +2225,7 @@ function renderNW() {
       const s = startOf(a.id), l = lastIn(a.id); const ch = s != null && l != null ? l - s : null;
       const good = ch == null ? '' : (type === 'asset' ? ch >= 0 : ch <= 0) ? 'pos' : 'neg';
       h += `<tr class="${a.archived ? 'archived' : ''}"><td title="${esc([a.note, D.balanceEdits?.byAcct?.[a.id] ? 'Last updated ' + new Date(D.balanceEdits.byAcct[a.id]).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''].filter(Boolean).join('\n'))}">${logoHTML(a.name, 18)}${esc(a.name)} <span class="hint">${esc(a.kind)}</span></td>` +
-        ms.map(m => { const v = D.balances[m]?.[a.id]; return `<td class="n" style="padding:1px 2px"><input class="cell ${v == null ? 'blank' : ''}" data-m="${m}" data-a="${a.id}" value="${v != null ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''}" placeholder="–"></td>`; }).join('') +
+        ms.map(m => { const v = D.balances[m]?.[a.id]; return `<td class="n" style="padding:1px 2px"><input class="cell ${v == null ? 'blank' : ''}" data-m="${m}" data-a="${a.id}" ${v != null ? `data-full="${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}" title="${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}"` : ''} value="${v != null ? Math.round(v).toLocaleString('en-US') : ''}" placeholder="–"></td>`; }).join('') +
         `<td class="n sum ${good}">${ch == null ? '' : (ch >= 0 ? '+' : '') + fmt(ch)}${ch != null && s ? ` <span class="hint">(${pct(ch / Math.abs(s))})</span>` : ''}</td>
          <td class="n" ${a.goalRule === 'x6' ? 'title="6 × average monthly expenses (last 12 months, one-time moving/closing costs left out). Updates as your spending changes."' : ''}>${goalOf(a) ? `${fmt0(goalOf(a))}${a.goalRule === 'x6' ? ' <span class="hint">6 mo</span>' : ''} <span class="hint">${l != null ? pct(l / goalOf(a)) : ''}</span>` : ''}</td></tr>`;
     }
@@ -2197,7 +2262,7 @@ function copyPrevBalances() {
 
 /* ---------------- SETTINGS ---------------- */
 function renderSettings() {
-  renderProfile(); renderHousehold();
+  renderProfile(); renderHousehold(); renderFcSettings();
   $('btnPickFolder').style.display = serverMode ? 'none' : '';
   $('dataInfo').innerHTML = serverMode ? `Your Household Budget ${esc(SRV.version || '')}. Saved automatically on this computer, with a dated backup each day. ${D.transactions.length} transactions · ${D.categories.length} categories · ${D.accounts.length} accounts · ${D.rules.length} rules.`
     : connected ? `Connected to folder <b>${esc(dirHandle.name)}</b>. ${D.transactions.length} transactions · ${D.categories.length} categories · ${D.accounts.length} accounts · ${D.rules.length} rules.`
@@ -2587,7 +2652,7 @@ function renderWhoMenu() {
   $('whoMenu').innerHTML = `<div class="lbl">Budgets</div>` +
     list.map(b => `<button data-bid="${esc(b.id || '')}"><span class="chk">${b.id === BID ? '✓' : ''}</span>${esc(b.name || 'Untitled budget')}${b.id === SANDBOX_ID ? '<span class="sb-tag">Made-up data</span>' : ''}</button>`).join('') +
     `<hr>` + (serverMode ? `<button id="wmNew"><span class="chk">+</span>Create a new budget</button>` : '') +
-    `<button id="wmSetup"><span class="chk"></span>Run setup wizard</button>`;
+    `<button id="wmSetup"><span class="chk"></span>Run Setup</button>`;
   $('whoMenu').querySelectorAll('[data-bid]').forEach(b => b.onclick = () => switchBudget(b.dataset.bid));
   if ($('wmNew')) $('wmNew').onclick = createBudget;
   if ($('wmSetup')) $('wmSetup').onclick = () => { closeWho(); openSetup(); };
@@ -2727,6 +2792,7 @@ function ensureEarnerCat(e) {
 }
 const schedOptions = (v) => SCHEDULES.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('');
 
+const TOWNS_TIP = "The towns where you usually shop. Bank statements often add the town to a purchase (like JOE'S DINER SPRINGFIELD IL). Knowing your towns lets the app recognize the same store however it's written, so small local businesses get tidy names (Joe's Diner), the category you've used for them before when there's no rule, and a better chance of finding their logo online.";
 /* ---- setup wizard ---- */
 let W = null;
 function maybeSetup() {
@@ -2736,7 +2802,8 @@ function maybeSetup() {
 function openSetup() {
   W = { step: 0, name: HH().name || '', towns: [...(HH().towns || [])],
     earners: HH().earners.length ? structuredClone(HH().earners) : [{ id: uid('e'), name: '', schedule: 'biweekly', amount: '', anchor: '' }],
-    accounts: D.accounts.filter(a => !a.archived).map(a => ({ id: a.id, name: a.name, kind: a.kind, existing: true })), bal: {} };
+    accounts: D.accounts.filter(a => !a.archived).map(a => ({ id: a.id, name: a.name, kind: a.kind, goal: a.goal ?? '', x6: a.goalRule === 'x6', existing: true })), bal: {},
+    cats: Object.fromEntries(D.categories.filter(c => !c.parentId && c.id !== XFER).map(c => [c.id, !c.archived])) };
   if (!W.accounts.length) W.accounts = [{ id: uid('a'), name: '', kind: 'Checking' }, { id: uid('a'), name: '', kind: 'Credit Card' }];
   const bg = document.createElement('div'); bg.className = 'setup-bg'; bg.id = 'setupBg';
   bg.innerHTML = '<div class="setup" id="setupBox"></div>'; document.body.appendChild(bg);
@@ -2746,16 +2813,16 @@ function readSetup() {
   const box = $('setupBox'); if (!box) return;
   if (W.step === 0) { W.name = $('suName').value.trim(); }
   if (W.step === 1) box.querySelectorAll('tr[data-e]').forEach(tr => { const e = W.earners[+tr.dataset.e]; e.name = tr.querySelector('[data-f=name]').value.trim(); e.schedule = tr.querySelector('[data-f=schedule]').value; e.amount = tr.querySelector('[data-f=amount]').value; e.anchor = tr.querySelector('[data-f=anchor]').value; });
-  if (W.step === 2) box.querySelectorAll('tr[data-a]').forEach(tr => { const a = W.accounts[+tr.dataset.a]; if (a.existing) return; a.name = tr.querySelector('[data-f=name]').value.trim(); a.kind = tr.querySelector('[data-f=kind]').value; });
+  if (W.step === 2) box.querySelectorAll('tr[data-a]').forEach(tr => { const a = W.accounts[+tr.dataset.a]; const g = tr.querySelector('[data-f=goal]'); if (g) a.goal = g.value; if (a.existing) return; a.name = tr.querySelector('[data-f=name]').value.trim(); a.kind = tr.querySelector('[data-f=kind]').value; });
   if (W.step === 3) box.querySelectorAll('input[data-bal]').forEach(i => { W.bal[i.dataset.bal] = i.value; });
 }
 function drawSetup() {
   const box = $('setupBox'); const s = W.step; const kinds = (v) => KIND_ORDER.map(k => `<option ${k === v ? 'selected' : ''}>${k}</option>`).join('');
-  let h = `<div class="steps">${[0, 1, 2, 3, 4].map(i => `<span class="${i <= s ? 'on' : ''}"></span>`).join('')}</div>`;
+  let h = `<div class="steps">${[0, 1, 2, 3, 4, 5].map(i => `<span class="${i <= s ? 'on' : ''}"></span>`).join('')}</div>`;
   if (s === 0) h += `<h2>Welcome to Your Household Budget</h2>
     <div class="su-import"><span>Moving from another computer, or restoring a backup?</span><button class="btn small" id="suImportBtn">Import a .yhb file…</button><input type="file" id="suImportFile" accept=".yhb,.json" hidden></div>
     <label class="fld">Budget name<input id="suName" value="${esc(W.name)}" placeholder="e.g. The Smiths"></label>
-    <div class="fld">Towns you shop in (optional)<span class="help" tabindex="0" data-tip="Pick the towns where you usually shop. Bank statements often put the town on the end of a purchase (like KROGER SPRINGFIELD IL), so the app removes these town names to show tidy store names (Kroger). Only affects how names are shown.">?</span></div><div id="suTowns"></div>`;
+    <div class="fld">Towns Frequented (optional)<span class="help" tabindex="0" data-tip="${TOWNS_TIP}">?</span></div><div id="suTowns"></div>`;
   if (s === 1) h += `<h2>Who brings home a paycheck?</h2>
     <table><thead><tr><th>Name</th><th>Paid</th><th>Take-home per check</th><th>A recent payday</th><th></th></tr></thead><tbody>` +
     W.earners.map((e, i) => `<tr data-e="${i}"><td><input data-f="name" value="${esc(e.name)}" placeholder="Name"></td><td><select data-f="schedule">${schedOptions(e.schedule)}</select></td>
@@ -2763,18 +2830,23 @@ function drawSetup() {
       <td><button class="btn small ghost danger" data-del-e="${i}" title="Remove">✕</button></td></tr>`).join('') +
     `</tbody></table><button class="btn small" id="suAddE" style="margin-top:8px">+ Add a person</button>`;
   if (s === 2) h += `<h2>Your accounts</h2>
-    <table><thead><tr><th>Name</th><th>Kind</th><th></th></tr></thead><tbody>` +
+    <table><thead><tr><th>Name</th><th>Kind</th><th>Goal<span class="help" tabindex="0" data-tip="Optional. The balance you're working toward: an amount to save up to for savings, or the amount owed you want to get down to for a card or loan (0 = paid off). Shown on the Net Worth tab.">?</span></th><th></th></tr></thead><tbody>` +
     W.accounts.map((a, i) => `<tr data-a="${i}"><td><input data-f="name" value="${esc(a.name)}" placeholder="e.g. Main Checking" ${a.existing ? 'disabled' : ''}></td><td><select data-f="kind" ${a.existing ? 'disabled' : ''}>${kinds(a.kind)}</select></td>
+      <td>${a.x6 ? '<span class="hint">6 months of expenses</span>' : `<input data-f="goal" type="number" step="1" min="0" value="${esc(String(a.goal ?? ''))}" placeholder="Optional">`}</td>
       <td>${a.existing ? '' : `<button class="btn small ghost danger" data-del-a="${i}" title="Remove">✕</button>`}</td></tr>`).join('') +
     `</tbody></table><button class="btn small" id="suAddA" style="margin-top:8px">+ Add an account</button>`;
   if (s === 3) { const list = W.accounts.filter(a => a.name);
     h += `<h2>Starting balances (optional)</h2>` + (list.length ? `<table><thead><tr><th>Account</th><th>Balance today</th></tr></thead><tbody>` +
       list.map(a => `<tr><td>${esc(a.name)} <span class="hint">${esc(a.kind)}</span></td><td><input type="number" step="0.01" data-bal="${a.id}" value="${esc(W.bal[a.id] ?? '')}" placeholder="${['Credit Card', 'Loan', 'Mortgage'].includes(a.kind) ? 'Amount owed' : '0.00'}"></td></tr>`).join('') + '</tbody></table>'
       : '<div class="hint">No accounts yet. You can add them later in Settings.</div>'); }
-  if (s === 4) h += `<h2>Import your first statement</h2>
+  if (s === 4) { h += `<h2>Pick your categories</h2><div class="hint" style="margin-bottom:10px">Turn off anything your household doesn't spend on, so the Budget only shows what matters to you. You can bring any of them back later in Settings → Categories.</div>`;
+    for (const g of D.groups) { const cs = D.categories.filter(c => c.groupId === g.id && !c.parentId && c.id in W.cats); if (!cs.length) continue;
+      h += `<div class="su-cg"><div class="su-cg-h"><span class="gdot" style="background:var(--gd${groupColorIdx(g.id)})"></span>${esc(g.name)}</div><div class="su-chips">` +
+        cs.map(c => `<button class="su-chip ${W.cats[c.id] ? 'on' : ''}" data-cat="${c.id}" aria-pressed="${!!W.cats[c.id]}">${esc(c.name)}</button>`).join('') + '</div></div>'; } }
+  if (s === 5) h += `<h2>Import your first statement</h2>
     <div>Download a CSV of recent transactions from your bank or card website, then import it on the Import tab. Chase, Apple Card, American Express, Discover, Citi and Capital One files are recognized automatically.</div>`;
   h += `<div class="foot">${s > 0 ? '<button class="btn" id="suBack">Back</button>' : '<button class="btn ghost" id="suSkip">Skip setup</button>'}<span class="spacer"></span>` +
-    (s < 4 ? '<button class="btn primary" id="suNext">Next</button>' : '<button class="btn" id="suDone">Finish</button><button class="btn primary" id="suImport">Go to Import</button>') + '</div>';
+    (s < 5 ? '<button class="btn primary" id="suNext">Next</button>' : '<button class="btn" id="suDone">Finish</button><button class="btn primary" id="suImport">Go to Import</button>') + '</div>';
   box.innerHTML = h;
   if ($('suImportBtn')) { $('suImportBtn').onclick = () => $('suImportFile').click();
     $('suImportFile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -2789,6 +2861,7 @@ function drawSetup() {
   if ($('suAddA')) $('suAddA').onclick = () => { readSetup(); W.accounts.push({ id: uid('a'), name: '', kind: 'Checking' }); drawSetup(); };
   box.querySelectorAll('[data-del-e]').forEach(b => b.onclick = () => { readSetup(); W.earners.splice(+b.dataset.delE, 1); drawSetup(); });
   box.querySelectorAll('[data-del-a]').forEach(b => b.onclick = () => { readSetup(); W.accounts.splice(+b.dataset.delA, 1); drawSetup(); });
+  box.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { const id = b.dataset.cat; W.cats[id] = !W.cats[id]; b.classList.toggle('on', W.cats[id]); b.setAttribute('aria-pressed', W.cats[id]); });
   if ($('suDone')) $('suDone').onclick = () => finishSetup(false);
   if ($('suImport')) $('suImport').onclick = () => finishSetup(true);
   box.querySelector('input:not([disabled])')?.focus();
@@ -2798,7 +2871,13 @@ function finishSetup(toImport) {
   HH().name = W.name; HH().towns = [...W.towns];
   HH().earners = W.earners.filter(e => e.name || e.amount).map(e => ({ id: e.id, name: e.name, schedule: e.schedule, amount: e.amount === '' ? null : +e.amount, anchor: e.anchor || null, categoryId: e.categoryId || null }));
   HH().earners.forEach(ensureEarnerCat);
-  for (const a of W.accounts) if (!a.existing && a.name) D.accounts.push({ id: a.id, name: a.name, kind: a.kind, type: ['Credit Card', 'Mortgage', 'Loan'].includes(a.kind) ? 'liability' : 'asset', archived: false, goal: null, note: '' });
+  const goalVal = (v) => v === '' || v == null || !isFinite(+v) ? null : Math.abs(+v);
+  for (const a of W.accounts) {
+    if (a.existing) { const acc = acctById[a.id]; if (acc && !a.x6) acc.goal = goalVal(a.goal); continue; }
+    if (a.name) D.accounts.push({ id: a.id, name: a.name, kind: a.kind, type: ['Credit Card', 'Mortgage', 'Loan'].includes(a.kind) ? 'liability' : 'asset', archived: false, goal: goalVal(a.goal), note: '' }); }
+  // categories turned off are archived (with their subcategories); turned back on are restored
+  for (const [id, on] of Object.entries(W.cats)) { const c = catById[id]; if (!c || c.archived === !on) continue;
+    c.archived = !on; childrenOf(id).forEach(k => k.archived = !on); }
   const m = todayKey(); let any = false;
   for (const [id, v] of Object.entries(W.bal)) if (v !== '' && v != null && D.accounts.some(a => a.id === id)) { ((D.balances[m] ??= {}))[id] = Math.abs(+v); any = true; }
   if (any) D.balanceDates[m] = todayISO();
@@ -2812,16 +2891,16 @@ function closeSetup() { $('setupBg')?.remove(); W = null; renderBrand(); if (UPD
 /* ---- Settings: household card ---- */
 function renderHousehold() {
   const H = HH(); const incCats = D.categories.filter(c => catType(c.id) === 'income' && !c.parentId && !c.archived);
-  $('hhBody').innerHTML = `<div class="prof-lbl" style="margin-top:0">Who gets paid</div>
+  $('hhBody').innerHTML = `<div class="prof-lbl" style="margin-top:0">Earners</div>
     <div class="table-wrap"><table class="hh-t"><thead><tr><th>Earner</th><th>Paid</th><th class="n">Per check</th><th>Recent payday</th><th>Income category</th><th></th></tr></thead><tbody>` +
     H.earners.map((e, i) => `<tr data-i="${i}"><td><input class="cell" style="text-align:left" data-f="name" value="${esc(e.name || '')}"></td>
       <td><select data-f="schedule">${schedOptions(e.schedule)}</select></td>
-      <td class="n"><input class="cell" data-f="amount" value="${e.amount ?? ''}" placeholder="auto" style="width:90px;min-width:0"></td>
+      <td class="n"><input class="cell" data-f="amount" value="${e.amount ?? ''}" placeholder="auto" style="width:100%;min-width:0"></td>
       <td><input type="date" data-f="anchor" value="${esc(e.anchor || '')}"></td>
       <td><select data-f="categoryId">${incCats.map(c => `<option value="${c.id}" ${c.id === e.categoryId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></td>
       <td><button class="btn small ghost danger" data-act="del">✕</button></td></tr>`).join('') +
-    `<tr><td colspan="6"><button class="btn small" id="hhAdd">+ Add earner</button> <button class="btn small ghost" id="hhSetup">Run setup wizard</button></td></tr></tbody></table></div>` +
-    `<div class="prof-lbl">Towns you shop in<span class="help" tabindex="0" data-tip="Pick the towns where you usually shop. Bank statements often put the town on the end of a purchase (like KROGER SPRINGFIELD IL), so the app removes these town names to show tidy store names (Kroger). Only affects how names are shown.">?</span></div><div id="hhTownBox"></div>`;
+    `<tr><td colspan="6"><button class="btn small" id="hhAdd">+ Add earner</button> <button class="btn small ghost" id="hhSetup">Run Setup</button></td></tr></tbody></table></div>` +
+    `<div class="prof-lbl">Towns Frequented<span class="help" tabindex="0" data-tip="${TOWNS_TIP}">?</span></div><div id="hhTownBox"></div>`;
   townPicker($('hhTownBox'), H.towns || [], (L) => { H.towns = L; touch(); renderHousehold(); });
   $('hhAdd').onclick = () => { const e = { id: uid('e'), name: 'New earner', schedule: 'biweekly', amount: null, anchor: null, categoryId: null }; H.earners.push(e); ensureEarnerCat(e); touch({ reindex: true }); renderSettings(); };
   $('hhSetup').onclick = () => openSetup();
@@ -2879,8 +2958,8 @@ function wire() {
   $('drawerClose').onclick = closeDrawer; $('drawerBg').onclick = closeDrawer;
   // dashboard
   $('dashMonth').onchange = e => { dashMonthPicked = e.target.value; renderDash(); };
-  $('trendCat').onchange = renderTrend;
-  $('trendMode').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $('trendMode').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); renderTrend(); };
+  $('trendCat').onchange = (e) => { const v = e.target.value; if (v && !trendSel.includes(v) && trendSel.length < TREND_MAX) { trendSel.push(v); saveTrendSel(); } renderTrend(); };
+  $('trendChips').onclick = (e) => { const b = e.target.closest('button[data-rm]'); if (!b) return; trendSel = trendSel.filter(v => v !== b.dataset.rm); saveTrendSel(); renderTrend(); };
   // grid
   $('gridYear').onchange = renderGrid;
   $('gridExpand').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; gridExpandMode = b.dataset.m; try { localStorage.setItem('budget-expand-mode', gridExpandMode); } catch {}
@@ -2889,11 +2968,11 @@ function wire() {
   $('btnCollapseAll').onclick = () => { gridOpen.clear(); renderGrid(); };
   $('gridSortCat').innerHTML = SORTS.map(([k, l]) => `<option value="${k}" ${gridSort.cat === k ? 'selected' : ''}>${l}</option>`).join('');
   $('gridSortLoc').innerHTML = SORTS.map(([k, l]) => `<option value="${k}" ${gridSort.loc === k ? 'selected' : ''}>${k === 'default' ? 'Name (A–Z)' : l}</option>`).filter((_, i) => i !== 0).join('');
-  $('gridRecT').onchange = e => { recTargetsState().on = e.target.checked; touch(); renderGrid(); toast(e.target.checked ? 'Recommended targets on (fine-tune them in Insights)' : 'Recommended targets off'); };
   $('gridSortCat').onchange = e => { gridSort.cat = e.target.value; saveGridSort(); renderGrid(); };
   $('gridSortLoc').onchange = e => { gridSort.loc = e.target.value; saveGridSort(); renderGrid(); };
-  $('btnSections').onclick = () => { const all = D.groups.map(g => g.id); if (sectionsClosed.size < all.length) all.forEach(id => sectionsClosed.add(id)); else sectionsClosed.clear(); saveSections(); renderGrid(); }; $('gridArchived').onchange = renderGrid;
+  $('btnSections').onclick = () => { const all = D.groups.map(g => g.id); if (sectionsClosed.size < all.length) all.forEach(id => sectionsClosed.add(id)); else sectionsClosed.clear(); saveSections(); renderGrid(); };
   $('gridTable').onclick = (e) => {
+    const tc = e.target.closest('td[data-tgt]'); if (tc) { if (!tc.querySelector('input')) editTargetCell(tc); return; }
     const sec = e.target.closest('tr[data-sec]');
     if (sec) { const id = sec.dataset.sec; keepRowInPlace(sec, `tr[data-sec="${id}"]`, () => { sectionsClosed.has(id) ? sectionsClosed.delete(id) : sectionsClosed.add(id); saveSections(); renderGrid(); }); return; }
     const tg = e.target.closest('[data-toggle]'); if (tg && tg.dataset.toggle) { const k = tg.dataset.toggle; keepRowInPlace(tg.closest('tr'), `.cname[data-toggle="${k}"]`, () => { gridOpen.has(k) ? gridOpen.delete(k) : gridOpen.add(k); renderGrid(); }); return; }
@@ -2907,7 +2986,6 @@ function wire() {
   $('txCat').onchange = e => { txFilter.cat = e.target.value; renderTx(); };
   let st; $('txSearch').oninput = e => { clearTimeout(st); st = setTimeout(() => { txFilter.q = e.target.value; renderTx(); }, 200); };
   $('btnAddTx').onclick = () => editTx(null);
-  $('btnApplyRules').onclick = () => { let n = 0; D.transactions.forEach(t => { if (!t.categoryId) { const r = matchRule(t.desc, t.amount); if (r) { t.categoryId = r.categoryId; n++; } } }); if (n) touch(); renderTx(); toast(`Categorized ${n} transaction${n === 1 ? '' : 's'}`); };
   $('txTable').addEventListener('change', e => {
     const tr = e.target.closest('tr[data-id]');
     if (e.target.id === 'txAll') { document.querySelectorAll('.txSel').forEach(cb => { cb.checked = e.target.checked; const id = cb.closest('tr').dataset.id; e.target.checked ? txSelected.add(id) : txSelected.delete(id); }); renderTx(); return; }
@@ -2937,6 +3015,9 @@ function wire() {
     touch(); renderNW();
     const next = document.querySelector(`#nwTable input[data-m="${m}"][data-a="${el.dataset.a}"]`)?.closest('tr')?.nextElementSibling?.querySelector(`input[data-m="${m}"]`); next?.focus(); next?.select();
   });
+  // cells show whole dollars so the table fits; the exact amount appears while editing
+  $('nwTable').addEventListener('focusin', e => { const i = e.target; if (i.dataset?.full && !i.dataset.editing) { i.dataset.short = i.value; i.dataset.editing = '1'; i.value = i.dataset.full; i.select?.(); } });
+  $('nwTable').addEventListener('focusout', e => { const i = e.target; if (i.dataset?.editing) { delete i.dataset.editing; if (i.value === i.dataset.full) i.value = i.dataset.short; } });
   $('nwTable').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.a) e.target.dispatchEvent(new Event('change', { bubbles: true })); });
   $('btnCopyPrev').onclick = copyPrevBalances;
   $('btnAddAcct').onclick = () => { if (promptNewAccount()) renderNW(); };
@@ -2945,8 +3026,8 @@ function wire() {
   $('btnExportJson').onclick = exportYHB;
   $('btnImportJson').onclick = () => $('jsonFile').click();
   $('jsonFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await importYHB(f); };
-  $('btnAddRule').onclick = () => { const p = $('ruleText').value.trim(); if (!p) return; D.rules.unshift({ id: uid('r'), pattern: p, categoryId: $('ruleCat').value }); $('ruleText').value = ''; touch(); renderSettings(); };
-  $('rulesTable').addEventListener('change', e => { const tr = e.target.closest('tr[data-i]'); if (!tr) return; const r = D.rules[+tr.dataset.i]; if (e.target.dataset.f === 'pattern') r.pattern = e.target.value.trim(); else r.categoryId = e.target.value; touch(); });
+  $('btnAddRule').onclick = () => { const p = $('ruleText').value.trim(); if (!p) return; D.rules.unshift({ id: uid('r'), pattern: p, categoryId: $('ruleCat').value }); $('ruleText').value = ''; touch(); const n = applyRulesToUncategorized(); renderSettings(); toast('Rule saved' + ruleSavedNote(n)); };
+  $('rulesTable').addEventListener('change', e => { const tr = e.target.closest('tr[data-i]'); if (!tr) return; const r = D.rules[+tr.dataset.i]; if (e.target.dataset.f === 'pattern') r.pattern = e.target.value.trim(); else r.categoryId = e.target.value; touch(); const n = applyRulesToUncategorized(); if (n) toast('Rule saved' + ruleSavedNote(n)); });
   $('rulesTable').addEventListener('click', e => { const b = e.target.closest('button[data-act]'); if (!b) return; const i = +b.closest('tr').dataset.i; if (b.dataset.act === 'del') D.rules.splice(i, 1); else if (i > 0) [D.rules[i - 1], D.rules[i]] = [D.rules[i], D.rules[i - 1]]; touch(); renderSettings(); });
   $('btnAddCat').onclick = () => { const n = $('newCatName').value.trim(); if (!n) return; const [k, id] = $('newCatGroup').value.split(':');
     const parent = k === 'p' ? catById[id] : null;
@@ -3375,12 +3456,8 @@ function computeRecTargets() {
   _rtCache = out; _rtKey = key; return out;
 }
 /** the target used everywhere (grid, dashboard alerts): recommended if switched on for that category, else your own */
-function effTarget(c) {
-  const s = D.settings?.recTargets;
-  if (s?.on && !c.parentId && !(s.off || []).includes(c.id)) { const r = computeRecTargets()[c.id]; if (r) return r.rec; }
-  return c.budget || null;
-}
-const isRecTarget = (c) => { const s = D.settings?.recTargets; return !!(s?.on && !c.parentId && !(s.off || []).includes(c.id) && computeRecTargets()[c.id]); };
+function effTarget(c) { return c.budget || null; }   // targets are always the user's own (set in Budget or Settings)
+const isRecTarget = () => false;
 
 function recTargetsHTML() {
   const R = computeRecTargets(), S = recTargetsState();
@@ -3388,33 +3465,30 @@ function recTargetsHTML() {
   if (!rows.length) return '';
   const lf = lastFullMonth(); const m3 = monthsWithData().filter(m => m <= lf).slice(-3);
   const inc = m3.length ? recSum(m3, income) / m3.length : 0;
-  const active = rows.filter(r => !S.off.includes(r.id));
   const cur = (r) => r.kind === 'fund' || r.kind === 'fixed' ? r.rec : r.a3;   // bills & set-asides aren't cuts
   const curAll = recSum(rows, cur);
-  const planAll = recSum(rows, r => S.off.includes(r.id) ? cur(r) : r.rec);
-  const sw = (id, on, attrs = '') => `<label class="switch" title="${on ? 'On' : 'Off'}"><input type="checkbox" ${on ? 'checked' : ''} ${attrs}><span></span></label>`;
+  const planAll = recSum(rows, r => r.rec);
   return `<div class="card rt" style="margin-top:18px"><div class="rec-head"><div><h3 style="margin:0">Recommended monthly spending</h3>
-    <div class="sub">A target for each category based on your spending since ${mlabel(D.transactions.map(t => t.date.slice(0, 7)).sort()[0] || lf, true)} and the recommendations above. Irregular costs show what to set aside each month. Turn any category off to keep your own target (or none).</div></div>
-    <div class="rt-master">${sw('', S.on, 'id="rtMaster"')}<span>Use in Budget</span></div></div>
-    <div class="rt-sum"><span title="Last 3 months for everyday spending; bills at their current amount; irregular costs at their monthly set-aside">Current pace <b>${fmt0(curAll)}</b>/mo</span><span>With ${active.length} targets on <b>${fmt0(planAll)}</b>/mo</span>
+    <div class="sub">A target for each category based on your spending since ${mlabel(D.transactions.map(t => t.date.slice(0, 7)).sort()[0] || lf, true)} and the recommendations above. Irregular costs show what to set aside each month. Click <b>Set</b> to use a suggestion as your target in Budget.</div></div></div>
+    <div class="rt-sum"><span title="Last 3 months for everyday spending; bills at their current amount; irregular costs at their monthly set-aside">Current pace <b>${fmt0(curAll)}</b>/mo</span><span>With these targets <b>${fmt0(planAll)}</b>/mo</span>
       <span class="rt-save">Frees up <b>${fmt0(curAll - planAll)}</b>/mo · ${fmt0((curAll - planAll) * 12)}/yr</span>
       ${inc ? `<span>Savings rate ${((inc - curAll) / inc * 100).toFixed(0)}% → <b>${((inc - planAll) / inc * 100).toFixed(0)}%</b></span>` : ''}
-      <span class="spacer"></span><button class="btn small" id="rtAllOn">All on</button><button class="btn small" id="rtAllOff">All off</button></div>
-    <div class="table-wrap"><table class="ins rt-t"><thead><tr><th>Category</th><th class="n">Last 3 mo</th><th class="n">Average month</th><th class="n">Recommended</th><th class="n">Change</th><th>Why</th><th class="n">Use</th></tr></thead><tbody>` +
-    rows.map(r => { const c = catById[r.id], on = !S.off.includes(r.id), d = r.kind === 'fund' || r.kind === 'fixed' ? 0 : r.rec - r.a3;
-      return `<tr class="${on ? '' : 'rt-off'}"><td><span class="gdot" style="background:var(--gd${groupColorIdx(c.groupId)})"></span>${esc(c.name)}${c.budget ? ` <span class="hint">(yours ${fmt0(c.budget)})</span>` : ''}</td>
+      <span class="spacer"></span><button class="btn small" id="rtAllSet">Set all as targets</button></div>
+    <div class="table-wrap"><table class="ins rt-t"><thead><tr><th>Category</th><th class="n">Last 3 mo</th><th class="n">Average month</th><th class="n">Recommended</th><th class="n">Change</th><th>Why</th><th class="n">Target</th></tr></thead><tbody>` +
+    rows.map(r => { const c = catById[r.id], on = c.budget === r.rec, d = r.kind === 'fund' || r.kind === 'fixed' ? 0 : r.rec - r.a3;
+      return `<tr><td><span class="gdot" style="background:var(--gd${groupColorIdx(c.groupId)})"></span>${esc(c.name)}${c.budget ? ` <span class="hint">(yours ${fmt0(c.budget)})</span>` : ''}</td>
         <td class="n">${fmt0(r.a3)}</td><td class="n hint">${fmt0(r.typ)}</td><td class="n"><b>${fmt0(r.rec)}</b></td>
         <td class="n ${d < -1 ? 'pos' : d > 1 ? 'neg' : 'hint'}">${r.kind === 'fund' ? 'set aside' : r.kind === 'fixed' ? 'bill' : Math.abs(d) < 1 ? '–' : (d > 0 ? '+' : '−') + fmt0(Math.abs(d))}</td><td class="hint">${esc(r.why)}</td>
-        <td class="n">${sw(r.id, on, `data-rt="${r.id}"`)}</td></tr>`; }).join('') +
+        <td class="n">${on ? '<span class="hint">✓ Set</span>' : `<button class="btn small" data-rt="${r.id}">Set</button>`}</td></tr>`; }).join('') +
     `</tbody></table></div></div>`;
 }
 function wireRecTargets() {
   const S = recTargetsState();
   const redraw = () => { touch(); renderInsights(); };
-  if ($('rtMaster')) $('rtMaster').onchange = e => { S.on = e.target.checked; redraw(); toast(S.on ? 'Recommended targets are on in Budget' : 'Recommended targets are off'); };
-  if ($('rtAllOn')) $('rtAllOn').onclick = () => { S.off = []; S.on = true; redraw(); };
-  if ($('rtAllOff')) $('rtAllOff').onclick = () => { S.off = Object.keys(computeRecTargets()); redraw(); };
-  document.querySelectorAll('input[data-rt]').forEach(el => el.onchange = () => { const id = el.dataset.rt; S.off = S.off.filter(x => x !== id); if (!el.checked) S.off.push(id); redraw(); });
+  if ($('rtAllSet')) $('rtAllSet').onclick = async () => { const R = computeRecTargets();
+    if (!(await dialog(`<h3>Set all ${Object.keys(R).length} as targets?</h3><div>This replaces your current targets for those categories. You can change any of them in Budget.</div>`, [{ label: 'Cancel', value: null }, { label: 'Set all', value: 1, primary: true }])).value) return;
+    Object.values(R).forEach(r => catById[r.id].budget = r.rec); redraw(); toast('Targets set'); };
+  document.querySelectorAll('button[data-rt]').forEach(el => el.onclick = () => { const r = computeRecTargets()[el.dataset.rt]; if (!r) return; catById[r.id].budget = r.rec; redraw(); toast(`${catById[r.id].name} target set to ${fmt0(r.rec)}`); });
 }
 
 /* =========================================================
@@ -3581,16 +3655,7 @@ function renderForecast() {
   const last = R[R.length - 1];
   const inp = (id, v, attrs = '') => `<input id="${id}" value="${esc(String(v ?? ''))}" ${attrs}>`;
   let h = `<div class="fc-banner"><b>Projection.</b> These months haven't happened. Nothing here is saved or counted in any total, average, chart or recommendation.</div>
-  <div class="card fc-assume"><h3>Assumptions</h3><div class="fc-grid">
-    <label>Inflation per year<span class="fc-in">${inp('fcInfl', S.inflation, 'type="number" step="0.1" style="width:70px"')} %</span></label>
-    ${F.mort ? `<label title="Estimated from your Net Worth mortgage balances: payment minus principal and interest. Check your mortgage statement for the exact number.">Mortgage escrow / month<span class="fc-in">$ ${inp('fcEsc', S.escrow ?? '', `type="number" step="1" placeholder="${Math.round(F.mort.autoEsc)}" style="width:90px"`)}</span></label>
-    <label>Escrow re-set each<select id="fcEscM">${MONTHS_LONG.map((n, i) => `<option value="${String(i + 1).padStart(2, '0')}" ${F.mort.escMonth === String(i + 1).padStart(2, '0') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    <label title="How much taxes + insurance go up at each escrow review. Blank = same as inflation.">Escrow increase per year<span class="fc-in">${inp('fcEscR', S.escrowRise ?? '', `type="number" step="0.5" placeholder="${S.inflation}" style="width:70px"`)} %</span></label>` : ''}
-    <label>Spending based on<span class="seg" id="fcBasis"><button data-b="pace" class="${S.basis === 'pace' ? 'active' : ''}">Current pace</button><button data-b="targets" class="${S.basis === 'targets' ? 'active' : ''}">Your targets</button></span></label>
-    <label class="fc-sw"><span class="switch"><input type="checkbox" id="fcExtras" ${S.extras ? 'checked' : ''}><span></span></span>Include bonus / extra pay</label>
-    <label class="fc-sw"><span class="switch"><input type="checkbox" id="fcGrid" ${S.grid ? 'checked' : ''}><span></span></span>Show projections in Budget</label>
-  </div>
-  <div class="hint" style="margin-top:8px">${F.EM.length ? F.EM.map(x => `${esc(x.e.name || 'Pay')}: ${fmt(x.typical)} ${(SCHEDULES.find(s => s[0] === x.sched) || [, ''])[1].toLowerCase()}${x.cat ? '' : ' (no income category)'}`).join(' · ') + '. ' : 'Add who gets paid, and how often, in Settings → Household. '}${S.extras && F.extrasMo ? `Extra pay averaged ${fmt0(F.extrasMo)}/mo over the last year and is spread evenly. ` : ''}
+  <div class="card fc-assume"><div class="fc-assume-line"><span>Inflation <b>${S.inflation}%</b>/yr · spending at <b>${S.basis === 'targets' ? 'your targets' : 'your current pace'}</b> · bonus pay ${S.extras ? 'included' : 'left out'}</span><button class="btn small" id="fcToSettings">Change assumptions</button></div>  <div class="hint" style="margin-top:8px">${F.EM.length ? F.EM.map(x => `${esc(x.e.name || 'Pay')}: ${fmt(x.typical)} ${(SCHEDULES.find(s => s[0] === x.sched) || [, ''])[1].toLowerCase()}${x.cat ? '' : ' (no income category)'}`).join(' · ') + '. ' : 'Add who gets paid, and how often, in Settings → Household. '}${S.extras && F.extrasMo ? `Extra pay averaged ${fmt0(F.extrasMo)}/mo over the last year and is spread evenly. ` : ''}
    ${F.mort ? `Mortgage: ${fmt(F.mort.pi)} principal & interest never changes; the ${fmt(F.mort.escrow)} escrow (taxes + insurance) is re-set once a year, next in ${mlabel(F.mort.firstAdj, true)}, up ${(F.mort.rise * 100).toFixed(1)}% each time. ` : ''}Loan payments stay flat; everything else grows ${S.inflation}%/yr. ${F.notes.length ? F.notes.join('. ') + '.' : ''}</div></div>`;
   h += `<div class="grid g4" style="margin-top:18px">
     <div class="card tile t-inc"><div class="label">Take-home / month</div><div class="value">${fmt0(takeHome)}</div><div class="delta">${F.EM.map(x => `${esc(x.e.name || 'Pay')} ${fmt0(x.perMonth)}`).join(' · ') || 'No earners set up yet'}</div></div>
@@ -3625,15 +3690,30 @@ function renderForecast() {
     { label: 'Projected savings', data: [F.startSav, ...R.map(r => r.sav)], borderColor: p.g[3], backgroundColor: p.g[3] + '22', fill: true, tension: .3, pointRadius: 2, borderWidth: 2 },
     { label: 'Savings goal', data: [sixMonthGoal(), ...R.map(r => r.goal)], borderColor: p.exp, borderDash: [6, 5], pointRadius: 0, borderWidth: 2, fill: false }] }, options: baseChartOpts(p) });
 
-  /* inputs */
-  const save = () => { touch(); renderForecast(); };
+  $('fcToSettings').onclick = () => { switchView('settings'); setTimeout(() => $('fcSetCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
+  $('fcSecBtn').onclick = () => { S.showSec = !S.showSec; touch(); renderForecast(); };
+}
+/* Settings → Forecast assumptions (moved here from the Forecast tab) */
+function renderFcSettings() {
+  const box = $('fcSetBody'); if (!box) return;
+  const S = fcSettings(); let F; try { F = fcModel(); } catch { F = { mort: null }; }
+  const inp = (id, v, attrs = '') => `<input id="${id}" value="${esc(String(v ?? ''))}" ${attrs}>`;
+  box.innerHTML = `<div class="fc-grid">
+    <label>Inflation per year<span class="fc-in">${inp('fcInfl', S.inflation, 'type="number" step="0.1" style="width:70px"')} %</span></label>
+    ${F.mort ? `<label title="Estimated from your Net Worth mortgage balances: payment minus principal and interest. Check your mortgage statement for the exact number.">Mortgage escrow / month<span class="fc-in">$ ${inp('fcEsc', S.escrow ?? '', `type="number" step="1" placeholder="${Math.round(F.mort.autoEsc)}" style="width:90px"`)}</span></label>
+    <label>Escrow re-set each<select id="fcEscM">${MONTHS_LONG.map((n, i) => `<option value="${String(i + 1).padStart(2, '0')}" ${F.mort.escMonth === String(i + 1).padStart(2, '0') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label title="How much taxes + insurance go up at each escrow review. Blank = same as inflation.">Escrow increase per year<span class="fc-in">${inp('fcEscR', S.escrowRise ?? '', `type="number" step="0.5" placeholder="${S.inflation}" style="width:70px"`)} %</span></label>` : ''}
+    <label>Spending based on<span class="seg" id="fcBasis"><button data-b="pace" class="${S.basis === 'pace' ? 'active' : ''}">Current pace</button><button data-b="targets" class="${S.basis === 'targets' ? 'active' : ''}">Your targets</button></span></label>
+    <label class="fc-sw"><span class="switch"><input type="checkbox" id="fcExtras" ${S.extras ? 'checked' : ''}><span></span></span>Include bonus / extra pay</label>
+    <label class="fc-sw"><span class="switch"><input type="checkbox" id="fcGrid" ${S.grid ? 'checked' : ''}><span></span></span>Show projections in Budget</label>
+</div>`;
+  const save = () => { touch(); setTimeout(renderFcSettings, 0); };   // redraw after the box loses focus
   const num = (id, k) => $(id).onchange = e => { const v = e.target.value.trim(); S[k] = v === '' ? (['escrow', 'escrowRise'].includes(k) ? null : FC_DEF[k]) : +v; save(); };
   if ($('fcEsc')) { num('fcEsc', 'escrow'); num('fcEscR', 'escrowRise'); $('fcEscM').onchange = e => { S.escrowMonth = e.target.value; save(); }; }
   num('fcInfl', 'inflation');
   $('fcExtras').onchange = e => { S.extras = e.target.checked; save(); };
   $('fcGrid').onchange = e => { S.grid = e.target.checked; save(); };
   $('fcBasis').querySelectorAll('button').forEach(b => b.onclick = () => { S.basis = b.dataset.b; save(); });
-  $('fcSecBtn').onclick = () => { S.showSec = !S.showSec; save(); };
 }
 </script>
 </body></html>
