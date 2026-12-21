@@ -52,6 +52,7 @@ Updating the app (installing a newer setup) never touches this folder.
 - **Year-end summary** (Insights): totals for tax-related categories (donations, medical, childcare…) for any year, with a CSV of every transaction behind them.
 - **Phone layout:** opened on a phone (through local hosting), the Dashboard shows the month's tiles, account balances and targets first.
 - **New look** (Settings → Try the new look): a redesigned style with a side menu, a Dashboard band showing where the month's money went, and a phone list view of the Ledger. It starts in dark mode; pick any theme in Settings → Profile. The classic look stays available and keeps its own theme. The choice of look is remembered on each computer. Fonts: Gabarito and Figtree (SIL Open Font License).
+- **Insights in the new look** has five tabs: Highlights (this month against your usual pace, plus plain-sentence findings), Bills, Places, Save more, and Year (with the tax summary).
 - **Restore a backup** (Settings → Data file): pick one of the last 60 daily copies; the current version is kept first so a restore can be undone.
 - **Forecast assumptions** (inflation, pace vs targets, bonus pay) are in Settings.
 - **Bank files recognized automatically:** Chase, Apple Card, American Express, Discover, Citi, Capital One. Others work too; you pick the columns once and they're remembered.
