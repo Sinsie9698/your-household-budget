@@ -903,7 +903,7 @@ html[data-look="new"]:is([data-theme="dark"], [data-theme="midnight"], [data-the
 @media (prefers-color-scheme: dark) { html[data-look="new"]:not([data-theme]) { table.grid-t td.partial { background-color: var(--warn-bg) !important; color: var(--ink) !important; } th.partial { background: var(--butter) !important; color: var(--butter-ink) !important; } } }
 
 /* parts that only exist in the new look */
-#dashHero, .month-step { display: none; }
+#dashHero, .month-step, .brand-u, .brand-ch { display: none; }
 
 html[data-look="new"] {
   &, body { font-size: 15px; line-height: 1.45; }
@@ -926,7 +926,7 @@ html[data-look="new"] {
   nav.tabs button.active { background: var(--rail-act) !important; color: var(--rail-act-ink) !important; font-weight: 700; }
   nav.tabs button[data-view="import"]:not(.active) { background: var(--butter) !important; color: var(--butter-ink) !important; font-weight: 700; margin-top: 8px !important; }
   nav.tabs button[data-view="import"]:not(.active):hover { filter: brightness(1.06); }
-  nav.tabs button:focus-visible, .icon-btn:focus-visible, .who-btn:focus-visible { outline-color: var(--butter) !important; }
+  nav.tabs button:focus-visible, .icon-btn:focus-visible { outline-color: var(--butter) !important; }
   .top-row > .spacer { flex: 1 1 0; min-height: 0; } #view-grid .toolbar select { width: auto; max-width: 176px; }
   .status { flex-direction: column; gap: 5px !important; text-align: center; font-size: 11.5px !important; line-height: 1.25; color: var(--rail-ink) !important; opacity: .92; align-self: stretch; justify-content: center; } #saveText { white-space: normal; max-width: 84px; }
   .dot.ok { background: #52d695; } .dot { width: 9px; height: 9px; }
@@ -936,12 +936,13 @@ html[data-look="new"] {
   .icon-btn:hover { background: color-mix(in srgb, var(--rail-ink) 14%, transparent) !important; }
   .icon-btn.active { background: var(--rail-act) !important; color: var(--rail-act-ink) !important; }
   .icon-btn.on { color: var(--butter) !important; }
-  .who { align-self: stretch; flex: none; }
-  .who-btn { width: 100%; justify-content: center; background: color-mix(in srgb, var(--rail-ink) 12%, transparent) !important; border: 0 !important; border-radius: 12px !important; color: var(--rail-ink) !important; padding: 8px 6px !important; }
-  .who-btn:hover { background: color-mix(in srgb, var(--rail-ink) 22%, transparent) !important; }
-  #whoText { font-size: 0; } #whoText b { color: var(--rail-ink); font-size: 12px; font-weight: 600; } #whoText b + b { display: none; } .who-btn { gap: 3px !important; } .who-btn svg { flex: none; width: 10px; }
-  .who-menu { left: calc(100% + 14px); right: auto; top: auto; bottom: 0; border: 0; border-radius: 16px; padding: 8px; box-shadow: 0 18px 50px rgba(12, 24, 70, .28); }
-  .who-menu button { border-radius: 10px; padding: 10px 12px; } .who-menu .lbl { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+  /* budget picture + name + person = the menu for switching budgets */
+  .brand { position: relative; padding: 8px 4px; border-radius: 14px; background: color-mix(in srgb, var(--rail-ink) 10%, transparent); } .brand:hover, .brand[aria-expanded="true"] { background: color-mix(in srgb, var(--rail-ink) 20%, transparent); } .brand:focus-visible { outline-color: var(--butter) !important; }
+  .brand-u { display: block; font-size: 11.5px; line-height: 1.2; color: var(--rail-ink); opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: -4px; } .brand-u:empty { display: none; }
+  .brand-ch { display: block; color: var(--rail-ink); margin-top: -3px; transition: transform .15s; } .brand[aria-expanded="true"] .brand-ch { transform: rotate(180deg); }
+  .who { position: static; } .who-btn { display: none; }
+  .who-menu { left: calc(100% + 10px); right: auto; top: 14px; bottom: auto; max-height: calc(100vh - 28px); overflow: auto; border: 0; border-radius: 16px; padding: 8px; box-shadow: 0 18px 50px rgba(12, 24, 70, .28); }
+  .who-menu { background: color-mix(in srgb, var(--accent) 9%, var(--surface)) !important; outline: 1.5px solid var(--line-strong); } .who-menu button:hover { background: color-mix(in srgb, var(--accent) 16%, var(--surface)) !important; } .who-menu button { border-radius: 10px; padding: 10px 12px; } .who-menu .lbl { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
   .banner { position: fixed; left: calc(var(--rail-w) + 28px); right: 28px; top: 14px; border-radius: 14px !important; box-shadow: 0 10px 34px rgba(12, 24, 70, .2); z-index: 40; }
 
   /* ---------- page ---------- */
@@ -1087,23 +1088,22 @@ html[data-look="new"] {
 /* wide windows: labels beside the icons */
 @media (min-width: 1800px) { html[data-look="new"] { --rail-w: 236px;
   .top-row { padding: 24px 16px 18px !important; }
-  .brand { flex-direction: row; text-align: left; gap: 13px !important; margin-bottom: 16px; } .brand-t { font-size: 18px !important; }
+  .brand { display: grid; grid-template-columns: 50px minmax(0, 1fr) 16px; text-align: left; column-gap: 12px !important; row-gap: 1px !important; align-items: center; margin-bottom: 14px; padding: 9px 10px; } .brand-mark { grid-row: 1 / 3; } .brand-t { font-size: 18px !important; align-self: end; } .brand-u { grid-area: 2 / 2; font-size: 13.5px; margin: 0; align-self: start; } .brand-ch { grid-area: 1 / 3 / 3 / 4; margin: 0; } .brand:has(.brand-u:empty) .brand-t { grid-row: 1 / 3; align-self: center; } .who-menu { left: 16px; right: auto; top: 104px; min-width: 280px; }
   nav.tabs button { flex-direction: row; justify-content: flex-start; gap: 13px; min-height: 46px; padding: 0 14px !important; font-size: 15.5px !important; }
   .status { flex-direction: row; font-size: 13px !important; } .upd-pill { font-size: 14px; padding: 11px; } .upd-pill svg { display: block; }
-  main { padding: 32px 44px 70px !important; } #whoText b { font-size: 14px; } #saveText { max-width: none; } table.grid-t { font-size: 14px; } table.grid-t td:first-child { font-size: 14.5px; min-width: 212px; } table.grid-t th, table.grid-t td { padding-left: 7px; padding-right: 7px; } } }
+  main { padding: 32px 44px 70px !important; } #saveText { max-width: none; } table.grid-t { font-size: 14px; } table.grid-t td:first-child { font-size: 14.5px; min-width: 212px; } table.grid-t th, table.grid-t td { padding-left: 7px; padding-right: 7px; } } }
 /* short windows */
-@media (max-height: 820px) and (min-width: 701px) { html[data-look="new"] { .top-row { padding-top: 12px !important; gap: 5px !important; } nav.tabs button { min-height: 48px; padding: 4px !important; } .brand { margin-bottom: 2px; } .brand-mark, .brand-mark svg, .brand-mark img, .brand-mark .home { width: 40px !important; height: 40px !important; } } }
-@media (max-height: 700px) and (min-width: 701px) { html[data-look="new"] { nav.tabs button { min-height: 40px; gap: 1px; font-size: 11px !important; } nav.tabs button svg { width: 17px; height: 17px; } .status { display: none; } .brand-t { display: none !important; } } }
+@media (max-height: 820px) and (min-width: 701px) { html[data-look="new"] { .top-row { padding-top: 12px !important; gap: 5px !important; } nav.tabs button { min-height: 48px; padding: 4px !important; } .brand { margin-bottom: 2px; padding-top: 6px; padding-bottom: 5px; gap: 5px !important; } .brand-mark, .brand-mark svg, .brand-mark img, .brand-mark .home { width: 40px !important; height: 40px !important; } } }
+@media (max-height: 700px) and (min-width: 701px) { html[data-look="new"] { nav.tabs button { min-height: 40px; gap: 1px; font-size: 11px !important; } nav.tabs button svg { width: 17px; height: 17px; } .status { display: none; } .brand-t, .brand-u { display: none !important; } } }
 /* phones: a slim top bar and a tab bar at the thumb */
 @media (max-width: 700px) { html[data-look="new"] { --rail-w: 0px; --radius: 16px;
   body { padding: 62px 0 78px; }
   header.top { inset: 0 0 auto 0; width: auto; height: 60px; } .top-row { flex-direction: row; height: 60px !important; padding: 8px 14px !important; align-items: center !important; }
-  .brand { flex-direction: row; margin: 0; align-self: center !important; } .brand-mark, .brand-mark svg, .brand-mark img, .brand-mark .home { width: 38px !important; height: 38px !important; border-radius: 11px !important; } .brand-t { font-size: 17px !important; max-width: 150px !important; -webkit-line-clamp: 1; }
+  .brand { flex-direction: row; margin: 0; align-self: center !important; padding: 4px 10px 4px 5px; gap: 8px !important; max-width: 190px; } .brand-u { display: none !important; } .brand-ch { margin: 0; flex: none; } .brand-mark, .brand-mark svg, .brand-mark img, .brand-mark .home { width: 38px !important; height: 38px !important; border-radius: 11px !important; } .brand-t { font-size: 17px !important; max-width: 104px !important; -webkit-line-clamp: 1; }
   .top-row nav.tabs { position: fixed; inset: auto 0 0 0; height: 70px; width: auto; order: 0; flex-direction: row; justify-content: space-between; background: var(--rail) !important; padding: 7px 6px !important; gap: 1px !important; overflow: visible; }
   nav.tabs button { flex: 1 1 0; min-width: 0; min-height: 0; height: 56px !important; padding: 4px 0 !important; font-size: 10px !important; border-radius: 12px !important; letter-spacing: -.01em; } nav.tabs button[data-view="import"]:not(.active) { margin: 0 !important; }
-  .top-row .spacer { display: block; } .who { align-self: center; } .who-btn { max-width: 110px !important; } .who-menu { left: auto; right: 0; bottom: auto; top: calc(100% + 8px); } .top-row #btnLan { display: none; } .upd-pill { align-self: center; padding: 7px 10px; white-space: nowrap; }
+  .top-row .spacer { display: block; } .who-menu { left: 10px; right: auto; bottom: auto; top: calc(100% + 6px); min-width: min(300px, calc(100vw - 20px)); } .top-row #btnLan { display: none; } .upd-pill { align-self: center; padding: 7px 10px; white-space: nowrap; }
   .banner { left: 12px; right: 12px; top: 68px; }
-  .top-row:has(#btnUpdate:not([hidden])) .brand-t { display: none !important; }
   .toolbar select, .toolbar input[type=search] { flex: 1 1 42%; width: auto !important; max-width: none !important; min-width: 0; } .toolbar label.inline { flex: 1 1 100%; display: flex; align-items: center; } .toolbar label.inline select { flex: 1; } .toolbar > .btn { flex: 1 1 auto; } .toolbar > .spacer { display: none; }
   #view-dash > .toolbar label.inline { flex: 1 1 0; }
   /* the Ledger as a list: store and amount, then category and date */
@@ -1132,7 +1132,7 @@ html[data-look="new"] {
 <script>try { if (localStorage.getItem('your-household-budget-look') === 'new') { document.documentElement.dataset.look = 'new'; const t = localStorage.getItem('your-household-budget-look-theme') || 'dark'; if (t !== 'auto') document.documentElement.dataset.theme = t; } } catch {}</script></head><body>
 <header class="top">
   <div class="top-row">
-    <div class="brand" role="link" tabindex="0" title="Go to Dashboard" onclick="switchView('dash')" onkeydown="if(event.key==='Enter')switchView('dash')"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M8 15.5 16 9l8 6.5V23a1 1 0 0 1-1 1h-4.5v-5h-5v5H9a1 1 0 0 1-1-1z" fill="var(--page)"/></svg></span><span class="brand-t" id="brandHH">Your Household Budget</span></div>
+    <div class="brand" id="brandBtn" role="link" tabindex="0" title="Go to Dashboard" onclick="brandClick(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();brandClick(event)}"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M8 15.5 16 9l8 6.5V23a1 1 0 0 1-1 1h-4.5v-5h-5v5H9a1 1 0 0 1-1-1z" fill="var(--page)"/></svg></span><span class="brand-t" id="brandHH">Your Household Budget</span><span class="brand-u" id="brandUser"></span><svg class="brand-ch" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></div>
     <nav class="tabs" id="tabs">
       <button data-view="dash" class="active"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</button>
       <button data-view="grid"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Budget</button>
@@ -3000,7 +3000,21 @@ function setLook(on) {
   if (on) document.documentElement.dataset.look = 'new'; else delete document.documentElement.dataset.look;
   try { on ? localStorage.setItem(LOOK_KEY, 'new') : localStorage.removeItem(LOOK_KEY); } catch {}
   chartFont(); if (D) applyTheme();
+  $('whoWrap')?.classList.remove('open'); renderBrandMenu();
 }
+/* new look: the budget at the top is also the menu for switching budgets (classic: it goes to the Dashboard) */
+function renderBrandMenu() {
+  const b = $('brandBtn'); if (!b) return; const on = newLook(), open = $('whoWrap').classList.contains('open');
+  $('brandUser').textContent = SRV.user || ''; b.title = on ? 'Switch budgets' : 'Go to Dashboard';
+  b.setAttribute('role', on ? 'button' : 'link'); if (on) { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', open); } else { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); }
+}
+function brandClick(e) {
+  if (!newLook()) return switchView('dash');
+  e.stopPropagation(); const w = $('whoWrap'); if (!w.classList.contains('open')) renderWhoMenu(); w.classList.toggle('open'); renderBrandMenu();
+  if (w.classList.contains('open') && e.type === 'keydown') $('whoMenu').querySelector('button')?.focus();
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && newLook() && $('whoWrap')?.classList.contains('open')) { $('whoWrap').classList.remove('open'); renderBrandMenu(); $('brandBtn').focus(); } });
+document.addEventListener('click', () => { if (newLook()) setTimeout(renderBrandMenu, 0); });
 function renderLookCard() {
   const box = $('lookCard'); if (!box) return;
   box.innerHTML = `<div class="look-prev" aria-hidden="true"><i></i><div><b></b><span><i></i><i></i><i></i><i></i></span><u></u></div></div>
@@ -3129,6 +3143,7 @@ async function createBudget() {
 function budgetName() { return (HH()?.name || '').trim() || 'Untitled budget'; }
 function renderWho() {
   const w = $('whoText'); if (!w) return;
+  renderBrandMenu();
   w.innerHTML = (SRV.user ? `Signed on as <b>${esc(SRV.user)}</b> to ` : 'Signed on to ') + `<b>${esc(budgetName())}</b>`;
   const lan = $('btnLan');
   if (lan) { lan.hidden = !(serverMode && SRV.local); lan.classList.toggle('on', !!SRV.lan);
