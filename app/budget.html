@@ -568,6 +568,8 @@ td.proj, table.grid-t td.proj { color: var(--muted); font-style: italic; backgro
 th.proj-h { color: var(--muted); }
 .fc-banner { padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; color: var(--ink-2); border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .fc-banner b { color: var(--ink); }
+.fc-yrs { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--ink-2); } .fc-yrs input[type=range] { width: 200px; padding: 0; accent-color: var(--accent); } .fc-yrs input[type=number] { width: 66px; } .fc-yrs b { min-width: 150px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fc-yr { cursor: pointer; } .rail-btns { display: contents; } .fc-mo td:first-child { padding-left: 30px; }
 .fc-assume-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
 .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; margin-top: 10px; }
 .fc-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--ink-2); }
@@ -924,8 +926,6 @@ html[data-look="new"] {
   nav.tabs button svg { display: block !important; width: 21px; height: 21px; opacity: 1; margin: 0 !important; }
   nav.tabs button:hover { background: color-mix(in srgb, var(--rail-ink) 14%, transparent) !important; color: var(--rail-ink) !important; }
   nav.tabs button.active { background: var(--rail-act) !important; color: var(--rail-act-ink) !important; font-weight: 700; }
-  nav.tabs button[data-view="import"]:not(.active) { background: var(--butter) !important; color: var(--butter-ink) !important; font-weight: 700; margin-top: 8px !important; }
-  nav.tabs button[data-view="import"]:not(.active):hover { filter: brightness(1.06); }
   nav.tabs button:focus-visible, .icon-btn:focus-visible { outline-color: var(--butter) !important; }
   .top-row > .spacer { flex: 1 1 0; min-height: 0; } #view-grid .toolbar select { width: auto; max-width: 176px; }
   .status { flex-direction: column; gap: 5px !important; text-align: center; font-size: 11.5px !important; line-height: 1.25; color: var(--rail-ink) !important; opacity: .92; align-self: stretch; justify-content: center; } #saveText { white-space: normal; max-width: 84px; }
@@ -933,6 +933,7 @@ html[data-look="new"] {
   .upd-pill { background: var(--butter) !important; color: var(--butter-ink) !important; border-radius: 12px; padding: 8px 6px; font-size: 12px; line-height: 1.15; text-align: center; justify-content: center; align-self: stretch; white-space: normal; }
   .upd-pill svg { display: none; }
   .icon-btn { color: var(--rail-ink) !important; border-radius: 12px; width: 40px; height: 36px; align-self: center; }
+  .rail-btns { display: flex; flex-direction: row; justify-content: center; gap: 2px; align-self: stretch; } .rail-btns .icon-btn { width: 38px; }
   .icon-btn:hover { background: color-mix(in srgb, var(--rail-ink) 14%, transparent) !important; }
   .icon-btn.active { background: var(--rail-act) !important; color: var(--rail-act-ink) !important; }
   .icon-btn.on { color: var(--butter) !important; }
@@ -1110,6 +1111,7 @@ html[data-look="new"] {
   #nwTop { display: grid; grid-template-columns: 7fr 4fr; gap: 18px; margin-bottom: 18px; } #nwTop:empty { display: none; } #nwTop > .card { margin: 0 !important; min-width: 0; } #nwTop .chart-box { height: 270px; } #view-nw > .hint { display: none; } .nw-upd { background: none !important; border: 0 !important; padding: 0 !important; font-size: 14px; } .nw-upd .hint { display: none; } #nwTable td:first-child .hint { display: none; } #nwTable td:last-child .hint:not(:last-child) { display: none; } #nwTable th:last-child, #nwTable td:last-child { padding-left: 14px; }
   .ow-row { display: grid; grid-template-columns: 24px minmax(110px, 8fr) 4fr 78px; gap: 12px; align-items: center; padding: 6px 0; } .ow-row > span:not(.mlogo):not(.pl-bar) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ow-row b { text-align: right; font-variant-numeric: tabular-nums; } .ow-h { margin-top: 18px !important; }
   /* forecast */
+  .fc-yrs { font-size: 14.5px; } .fc-yrs input[type=range] { width: 260px; height: 26px; } .fc-yrs b { min-width: 178px; font-size: 16px; } #view-forecast .toolbar { gap: 12px 26px; }
   .fc-top { padding-bottom: 10px !important; } #fcBody > .grid, #fcBody > .card { margin-top: 18px !important; } #fcBody > .fc-top { margin-top: 0 !important; }
   /* import */
   .drop { padding: 34px 28px !important; } .drop > div:not(.nl-only) { display: none; } .drop-nl { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--accent); } .drop > .drop-nl b { font-family: var(--head); font-size: 24px; color: var(--ink); } #impCover { margin-top: 18px; } #impCover:empty { display: none; } #impCover .card { margin: 0 !important; } #impStart > .card { margin-top: 18px !important; }
@@ -1151,7 +1153,7 @@ html[data-look="new"] {
   header.top { inset: 0 0 auto 0; width: auto; height: 60px; } .top-row { flex-direction: row; height: 60px !important; padding: 8px 14px !important; align-items: center !important; }
   .brand { flex-direction: row; margin: 0; align-self: center !important; padding: 4px 10px 4px 5px; gap: 8px !important; max-width: 190px; } .brand-u { display: none !important; } .brand-ch { margin: 0; flex: none; } .brand-mark, .brand-mark svg, .brand-mark img, .brand-mark .home { width: 38px !important; height: 38px !important; border-radius: 11px !important; } .brand-t { font-size: 17px !important; max-width: 104px !important; -webkit-line-clamp: 1; }
   .top-row nav.tabs { position: fixed; inset: auto 0 0 0; height: 70px; width: auto; order: 0; flex-direction: row; justify-content: space-between; background: var(--rail) !important; padding: 7px 6px !important; gap: 1px !important; overflow: visible; }
-  nav.tabs button { flex: 1 1 0; min-width: 0; min-height: 0; height: 56px !important; padding: 4px 0 !important; font-size: 10px !important; border-radius: 12px !important; letter-spacing: -.01em; } nav.tabs button[data-view="import"]:not(.active) { margin: 0 !important; }
+  nav.tabs button { flex: 1 1 0; min-width: 0; min-height: 0; height: 56px !important; padding: 4px 0 !important; font-size: 10px !important; border-radius: 12px !important; letter-spacing: -.01em; }
   .top-row .spacer { display: block; } .who-menu { left: 10px; right: auto; bottom: auto; top: calc(100% + 6px); min-width: min(300px, calc(100vw - 20px)); } .top-row #btnLan { display: none; } .upd-pill { align-self: center; padding: 7px 10px; white-space: nowrap; }
   .banner { left: 12px; right: 12px; top: 68px; }
   .toolbar select, .toolbar input[type=search] { flex: 1 1 42%; width: auto !important; max-width: none !important; min-width: 0; } .toolbar label.inline { flex: 1 1 100%; display: flex; align-items: center; } .toolbar label.inline select { flex: 1; } .toolbar > .btn { flex: 1 1 auto; } .toolbar > .spacer { display: none; }
@@ -1174,6 +1176,7 @@ html[data-look="new"] {
   #dashHero { padding: 18px 16px; } #dashHero .in-stats { gap: 12px 26px; } #dashHero .in-stats dd { font-size: 22px; } #dashHero .in-stats > div:first-child { flex-basis: 100%; } #dashHero .in-stats > div:first-child dd { font-size: 38px; } .tgt-grid { max-height: none; } .gl-row { grid-template-columns: minmax(0, 1fr) auto 54px; row-gap: 5px; } .gl-bar { grid-area: 2 / 1 / 3 / -1; }
   #txTable tr.day { display: block; } #txTable tr.day td { display: block; padding: 16px 14px 6px !important; } #txTable tr[data-id] .txEdit { opacity: 1; } .ow-row { grid-template-columns: auto minmax(0, 1fr) auto; } .ow-row .pl-bar { grid-area: 2 / 1 / 3 / -1; height: 8px; } .ow-row b { grid-area: 1 / 3; }
   #impCover .card { overflow-x: auto; } .cv { min-width: 720px; } .ih-row { grid-template-columns: 26px minmax(0, 1fr) auto; row-gap: 2px; } .ih-row > * { grid-column: 2; } .ih-row > .mlogo { grid-area: 1 / 1 / 3 / 2; } .ih-row > button { grid-area: 1 / 3 / 3 / 4; } .ih-row > span:nth-last-child(-n+3) { display: none; } .ih-row > span:not(.mlogo) { font-size: 13.5px; }
+  .rail-btns { display: contents; } .fc-yrs { flex: 1 1 100%; flex-wrap: wrap; } .fc-yrs input[type=range] { flex: 1; width: auto; min-width: 120px; } .fc-yrs b { min-width: 0; }
   .drawer { border-radius: 0 !important; } #toast { bottom: 86px !important; } } }
 @media (prefers-reduced-motion: reduce) { html[data-look="new"] * { transition: none !important; } }
 
@@ -1200,9 +1203,9 @@ html[data-look="new"] {
     <div class="spacer"></div>
     <div class="status"><span class="dot" id="saveDot"></span><span id="saveText">Not connected</span></div>
     <button class="upd-pill" id="btnUpdate" hidden title="A newer version of Your Household Budget is ready"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Update available</button>
-    <button class="icon-btn" id="btnLan" title="Enable local hosting" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3h14v3M12 8v5"/></svg></button>
+    <div class="rail-btns"><button class="icon-btn" id="btnLan" title="Enable local hosting" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3h14v3M12 8v5"/></svg></button>
     <div class="who" id="whoWrap"><button class="who-btn" id="btnWho" aria-haspopup="true"><span id="whoText"></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="who-menu" id="whoMenu"></div></div>
-    <button class="icon-btn" id="btnCog" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <button class="icon-btn" id="btnCog" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   </div>
   <div class="banner" id="banner"></div>
 </header>
@@ -1337,7 +1340,9 @@ html[data-look="new"] {
 
   <!-- INSIGHTS -->
   <section class="view" id="view-forecast">
-    <div class="toolbar"><h2>Forecast<span class="help help-wide" tabindex="0" data-tip="Projected income, spending and savings through the end of next year. These months haven't happened, so nothing here is saved or counted in any total, average, chart or recommendation. Change how it's projected in Settings → Forecast assumptions.">?</span></h2></div>
+    <div class="toolbar"><h2>Forecast<span class="help help-wide" tabindex="0" data-tip="Projected income, spending and savings as many years ahead as you choose. These months haven't happened, so nothing here is saved or counted in any total, average, chart or recommendation. Change how it's projected in Settings → Forecast assumptions.">?</span></h2>
+      <label class="fc-yrs">Years ahead<input type="range" id="fcYears" min="1" max="40" step="1"><b id="fcYearsV"></b></label>
+      <label class="fc-yrs" title="How much take-home pay goes up each January">Raises per year<input type="number" id="fcRaise" step="0.5" min="0" max="50">%</label></div>
     <div id="fcBody"></div>
   </section>
 
@@ -1447,7 +1452,7 @@ const fmt = (v, opts={}) => {
   return (v < 0 ? '−$' : '$') + s;
 };
 const fmt0 = (v) => fmt(v, { dec: 0 });
-const fmtK = (v) => Math.abs(v) >= 1000 ? (v < 0 ? '−' : '') + '$' + (Math.abs(v)/1000).toFixed(Math.abs(v) >= 100000 ? 0 : 1) + 'k' : fmt0(v);
+const fmtK = (v) => Math.abs(v) >= 1e6 ? (v < 0 ? '−' : '') + '$' + (Math.abs(v)/1e6).toFixed(1) + 'M' : Math.abs(v) >= 1000 ? (v < 0 ? '−' : '') + '$' + (Math.abs(v)/1000).toFixed(Math.abs(v) >= 100000 ? 0 : 1) + 'k' : fmt0(v);
 const pct = (v) => (v == null || !isFinite(v)) ? '—' : (v * 100).toFixed(1) + '%';
 const mkey = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
 const mlabel = (k, long) => { const [y, m] = k.split('-'); return (long ? MONTHS_LONG : MONTHS)[+m - 1] + ' ' + y; };
@@ -2122,7 +2127,7 @@ const sectionsClosed = new Set((() => { try { return JSON.parse(localStorage.get
 function saveSections() { try { localStorage.setItem('budget-sections-closed', JSON.stringify([...sectionsClosed])); } catch {} }
 let gridExpandMode = (() => { try { return localStorage.getItem('budget-expand-mode') || 'loc'; } catch { return 'loc'; } })();
 function renderGrid() {
-  const ys = yearsAvailable(); if (fcSettings().grid && !ys.includes(+fcEnd().slice(0, 4))) ys.unshift(+fcEnd().slice(0, 4));
+  const ys = yearsAvailable(); if (fcSettings().grid) for (let fy = +todayKey().slice(0, 4) + 1; fy <= +fcEnd().slice(0, 4); fy++) if (!ys.includes(fy)) ys.unshift(fy);
   const sel = $('gridYear'); const want = +sel.value || ys.find(y => monthsElapsed(y)) || ys[0];
   sel.innerHTML = ys.map(y => `<option value="${y}" ${y === want ? 'selected' : ''}>${y}${String(y) > todayKey().slice(0, 4) ? ' (forecast)' : ''}</option>`).join('');
   const y = +sel.value; const ms = Array.from({ length: 12 }, (_, i) => mkey(y, i + 1));
@@ -3995,9 +4000,8 @@ function nwNew(y) {
   const p = palette(); mkChart('chNW2', { type: 'line', data: { labels: nm.map(k => mlabel(k)), datasets: [{ label: 'Net worth', data: nm.map(k => nwAt(k).net), borderColor: p.nw, backgroundColor: p.nw + '26', fill: true, tension: .25, pointRadius: nm.length < 3 ? 4 : 0 }, ...(n.exHome !== n.net ? [{ label: 'Without home and mortgage', data: nm.map(k => nwAt(k).exHome), borderColor: p.nw2, borderDash: [6, 5], borderWidth: 2.5, tension: .25, pointRadius: 0 }] : [])] }, options: baseChartOpts(p) });
 }
 function forecastNew(R, F, takeHome) {
-  const avg = (f) => R.reduce((s, r) => s + f(r), 0) / R.length, net = avg(r => r.net), hit = R.find(r => r.sav >= r.goal), lastR = R[R.length - 1], first = $('fcBody').firstElementChild;
-  first.outerHTML = `<div class="card fc-top">${statLine([[net >= 0 ? 'Left over' : 'Short', fmt0(Math.abs(net)) + '<small>/mo</small>', net >= 0 ? 'good' : 'bad'], ['Take-home', fmt0(takeHome) + '<small>/mo</small>'], ['Spending', fmt0(avg(r => r.expTotal)) + '<small>/mo</small>'], ['Kept', Math.round(net / (avg(r => r.incTotal) || 1) * 100) + '%'], ['6 months of savings', fmt0(sixMonthGoal())], hit ? ['Reached', mlabel(hit.m), 'good'] : [`By ${mlabel(lastR.m)}`, Math.round(lastR.sav / (lastR.goal || 1) * 100) + '% there']])}</div>`;
-  const c = charts.chFc2; if (c) { c.options.scales.y.beginAtZero = true; c.update(); }
+  const long = fcYears() > 1, N = long ? R.slice(0, 12) : R, avg = (f) => N.reduce((s, r) => s + f(r), 0) / N.length, net = avg(r => r.net), hit = R.find(r => r.sav >= r.goal), lastR = R[R.length - 1], first = $('fcBody').firstElementChild, short = long && fcByYear(R).find(g => g.net < 0), pay = F.mort?.paidOff;
+  first.outerHTML = `<div class="card fc-top">${statLine([[long ? (net >= 0 ? 'Left over, next 12 months' : 'Short, next 12 months') : net >= 0 ? 'Left over' : 'Short', fmt0(Math.abs(net)) + '<small>/mo</small>', net >= 0 ? 'good' : 'bad'], ['Take-home', fmt0(takeHome) + '<small>/mo</small>'], ['Spending', fmt0(avg(r => r.expTotal)) + '<small>/mo</small>'], !long && ['Kept', Math.round(net / (avg(r => r.incTotal) || 1) * 100) + '%'], ['6 months of savings', fmt0(sixMonthGoal())], hit ? ['Reached', mlabel(hit.m), 'good'] : [`By ${mlabel(lastR.m)}`, Math.round(lastR.sav / (lastR.goal || 1) * 100) + '% there'], pay && pay > todayKey() && pay <= lastR.m && ['Mortgage paid off', mlabel(pay), 'good'], short && ['Spending passes income', short.y, 'bad'], long && [`Savings by ${mlabel(lastR.m)}`, (lastR.sav < 0 ? '−' : '') + fmt0(Math.abs(lastR.sav)), lastR.sav < 0 ? 'bad' : '']])}</div>`;
 }
 /* Import: which months each account has, then the files */
 let impAll = false;
@@ -4526,7 +4530,7 @@ function wireRecTargets() {
    Forecast - PROJECTIONS ONLY. Computed on the fly, never saved as data,
    never added to any total, average, chart or recommendation elsewhere.
    ========================================================= */
-const FC_DEF = { inflation: 3, extras: true, basis: 'pace', grid: true, escrow: null, escrowMonth: null, escrowRise: null };
+const FC_DEF = { inflation: 3, extras: true, basis: 'pace', grid: true, escrow: null, escrowMonth: null, escrowRise: null, years: 1, raise: 0 };
 function fcSettings() { const s = (D.settings.forecast ??= {}); for (const k in FC_DEF) if (s[k] === undefined) s[k] = FC_DEF[k]; return s; }
 const PER_YEAR = { weekly: 52, biweekly: 26, semimonthly: 24, monthly: 12 };
 /** move a payday that lands on a weekend back to Friday */
@@ -4554,7 +4558,8 @@ function earnerModel(e, winStart, lf, nObs) {
   };
   return { e, cat, typical, extrasMo, sched, datesIn, perMonth: typical * PER_YEAR[sched] / 12 };
 }
-const fcEnd = () => (+todayKey().slice(0, 4) + 1) + '-12';
+const FC_MAX = 40, fcYears = () => Math.min(FC_MAX, Math.max(1, Math.round(+fcSettings().years) || 1));   // 1 = through the end of next year
+const fcEnd = () => (+todayKey().slice(0, 4) + fcYears()) + '-12';
 const isFuture = (m) => m > todayKey();
 const dim = (m) => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
 /** paydays: the 15th and last day of the month, moved back to Friday when they land on a weekend */
@@ -4627,13 +4632,15 @@ function fcModel() {
     const escMonth = S.escrowMonth || firstPay.slice(5, 7);                          // escrow is re-analyzed about a year after the first payment
     const firstAdj = (+firstPay.slice(0, 4) + 1) + '-' + escMonth;
     const rise = (S.escrowRise != null && S.escrowRise !== '' ? +S.escrowRise : S.inflation || 0) / 100;
-    mort = { pi: mortLine.base - escrow, escrow, autoEsc, escMonth, firstAdj, rise, payment: mortLine.base };
+    mort = { pi: mortLine.base - escrow, escrow, autoEsc, escMonth, firstAdj, rise, payment: mortLine.base, paidOff: null };
+    if (pi && b2 * rate / 12 < pi) { const i = rate / 12, n = Math.ceil(-Math.log(1 - b2 * i / pi) / Math.log(1 + i)); mort.paidOff = addMonths(hist[hist.length - 1], n); }   // last payment; taxes and insurance carry on after it
     mortLine.infl = false;
-    mortLine.amountFor = (m) => { let n = 0; for (let a = firstAdj; a <= m; a = addMonths(a, 12)) n++; return mort.pi + escrow * Math.pow(1 + rise, n); };
+    mortLine.amountFor = (m) => { let n = 0; for (let a = firstAdj; a <= m; a = addMonths(a, 12)) n++; return (mort.paidOff && m > mort.paidOff ? 0 : mort.pi) + escrow * Math.pow(1 + rise, n); };
   }
 
   /* ---- month by month ---- */
   const rows = []; const inf = (S.inflation || 0) / 100;
+  const raiseBy = (m) => Math.pow(1 + (+S.raise || 0) / 100, +m.slice(0, 4) - +cur.slice(0, 4));   // raises land each January
   const startDate = bm ? (D.balanceDates[bm] || bm + '-' + dim(bm)) : today;
   const cashAccts = D.accounts.filter(a => (a.kind === 'Savings' || a.kind === 'Checking') && !a.archived);
   let cash = recSum(cashAccts, a => bal[a.id] || 0); const startCash0 = cash;
@@ -4655,8 +4662,8 @@ function fcModel() {
     const k = i + 1;
     const income = {}; const pays = [];
     for (const x of EM) { const n = x.datesIn(m).length; pays.push({ name: x.e.name || 'Pay', n, three: (x.sched === 'biweekly' && n === 3) || (x.sched === 'weekly' && n === 5) });
-      const key = x.cat ? x.cat.id : 'earner:' + x.e.id; income[key] = (income[key] || 0) + n * x.typical + (S.extras ? x.extrasMo : 0); }   // extra pay spread evenly
-    const extraPay = extrasMo; for (const o of other) income[o.id] = o.amt;
+      const key = x.cat ? x.cat.id : 'earner:' + x.e.id; income[key] = (income[key] || 0) + (n * x.typical + (S.extras ? x.extrasMo : 0)) * raiseBy(m); }   // extra pay spread evenly
+    const extraPay = extrasMo * raiseBy(m); for (const o of other) income[o.id] = o.amt;
     const exp = monthIn(m, k);
     const incTotal = recSum(Object.values(income)), expTotal = recSum(Object.values(exp));
     cash += incTotal - expTotal; projExp.push(expTotal);
@@ -4678,8 +4685,20 @@ function fcGroup(m, g) {
 }
 
 /* ---------------- Forecast tab ---------------- */
+/* the Forecast tab's own controls: how far ahead, and raises */
+let fcOpen = new Set(), _fcT = 0;
+function fcControls() {
+  const S = fcSettings(), sl = $('fcYears'), ra = $('fcRaise'), label = () => { const n = fcYears(); $('fcYearsV').textContent = `${n} year${n > 1 ? 's' : ''}, to ${mlabel(fcEnd())}`; sl.setAttribute('aria-valuetext', $('fcYearsV').textContent); };
+  sl.value = fcYears(); if (document.activeElement !== ra) ra.value = +S.raise || 0; label();
+  sl.oninput = () => { S.years = +sl.value; label(); clearTimeout(_fcT); _fcT = setTimeout(renderForecast, 90); };
+  sl.onchange = () => { clearTimeout(_fcT); S.years = +sl.value; touch(); renderForecast(); };
+  ra.onchange = () => { S.raise = Math.min(50, Math.max(0, +ra.value || 0)); ra.value = S.raise; touch(); renderForecast(); };
+}
+/* projected rows gathered by calendar year */
+const fcByYear = (R) => Object.values(R.reduce((o, r) => { (o[r.m.slice(0, 4)] ??= { y: r.m.slice(0, 4), L: [] }).L.push(r); return o; }, {})).map(g => ({ ...g, inc: recSum(g.L, r => r.incTotal), exp: recSum(g.L, r => r.expTotal), net: recSum(g.L, r => r.net), last: g.L[g.L.length - 1] }));
 function renderForecast() {
-  const S = fcSettings(), F = fcModel(), R = F.rows; if (!R.length) { $('fcBody').innerHTML = '<div class="card">Nothing to project yet.</div>'; return; }
+  fcControls();
+  const S = fcSettings(), F = fcModel(), R = F.rows, long = fcYears() > 1; if (!R.length) { $('fcBody').innerHTML = '<div class="card">Nothing to project yet.</div>'; return; }
   const avg = (f) => recSum(R, f) / R.length;
   const takeHome = recSum(F.EM, x => x.perMonth) + F.extrasMo;
   const goalHit = R.find(r => r.sav >= r.goal);
@@ -4693,32 +4712,40 @@ function renderForecast() {
     <div class="card tile t-nw"><div class="label">Savings goal (6× monthly expenses)</div><div class="value">${fmt0(sixMonthGoal())}</div><div class="delta">${goalHit ? `Reached around <b>${mlabel(goalHit.m, true)}</b>` : `Not reached by ${mlabel(last.m, true)} · ${fmt0(last.sav)} projected (${(last.sav / last.goal * 100).toFixed(0)}%)`}</div></div>
   </div>
   <div class="grid g2" style="margin-top:18px">
-    <div class="card"><h3>Income vs spending</h3><div class="sub">Solid = actual ${todayKey().slice(0, 4)} · faded = projected</div><div class="legend" id="lgFc1"></div><div class="chart-box" style="height:260px"><canvas id="chFc1"></canvas></div></div>
+    <div class="card"><h3>Income vs spending${long ? ', average month' : ''}</h3><div class="sub">Solid = actual ${todayKey().slice(0, 4)} · faded = projected</div><div class="legend" id="lgFc1"></div><div class="chart-box" style="height:260px"><canvas id="chFc1"></canvas></div></div>
     <div class="card"><h3>Savings vs goal</h3><div class="sub">${esc(F.savAcct?.name || 'Savings')} if every leftover dollar goes there and checking stays where it is · goal = 6× average monthly expenses at that time</div><div class="legend" id="lgFc2"></div><div class="chart-box" style="height:260px"><canvas id="chFc2"></canvas></div></div>
   </div>
-  <div class="card" style="margin-top:18px"><div class="rec-head"><div><h3 style="margin:0">Month by month</h3><div class="sub">Starts from ${fmt0(F.startSav)} in ${esc(F.savAcct?.name || 'savings')} on ${fmtDay(F.startDate)} (latest Net Worth balances); the rest of this month is included</div></div>
+  <div class="card" style="margin-top:18px"><div class="rec-head"><div><h3 style="margin:0">${long ? 'Year by year' : 'Month by month'}</h3><div class="sub">Starts from ${fmt0(F.startSav)} in ${esc(F.savAcct?.name || 'savings')} on ${fmtDay(F.startDate)} (latest Net Worth balances); the rest of this month is included</div></div>
     <button class="btn small" id="fcSecBtn">${S.showSec ? 'Hide sections' : 'Show sections'}</button></div>
-  <div class="table-wrap"><table class="ins fc-t"><thead><tr><th>Month</th><th>Paychecks</th><th class="n">Take-home</th><th class="n">Spending</th><th class="n">Left over</th><th class="n">Savings (end)</th><th class="n">Goal</th></tr></thead><tbody>` +
-    R.map(r => { const pay = r.pays.map(p => `${esc(p.name)} ×${p.n}`).join(' · ');
+  <div class="table-wrap"><table class="ins fc-t"><thead><tr><th>${long ? 'Year' : 'Month'}</th><th>${long && !fcOpen.size ? '' : 'Paychecks'}</th><th class="n">Take-home</th><th class="n">Spending</th><th class="n">Left over</th><th class="n">Savings (end)</th><th class="n">Goal</th></tr></thead><tbody>` +
+    (() => { const secs = (by) => `<tr class="fc-sec"><td colspan="7">${D.groups.filter(g => g.type === 'expense' && by[g.id]).sort((a, b) => by[b.id] - by[a.id]).map(g => `<span><span class="gdot" style="background:var(--gd${groupColorIdx(g.id)})"></span>${esc(g.name)} ${fmt0(by[g.id])}</span>`).join('')}</td></tr>`;
+    const money = (n) => `<td class="n ${n >= 0 ? 'pos' : 'neg'}">${n >= 0 ? '+' : '−'}${fmt0(Math.abs(n))}</td>`;
+    const monthRow = r => { const pay = r.pays.map(p => `${esc(p.name)} ×${p.n}`).join(' · ');
       let row = `<tr><td><b>${mlabel(r.m, true)}</b>${r.pays.filter(p => p.three).map(p => ` <span class="pill fc-3">${p.n} checks: ${esc(p.name)}</span>`).join('')}</td><td class="hint">${pay}</td><td class="n">${fmt0(r.incTotal)}</td><td class="n">${fmt0(r.expTotal)}</td>
-        <td class="n ${r.net >= 0 ? 'pos' : 'neg'}">${r.net >= 0 ? '+' : '−'}${fmt0(Math.abs(r.net))}</td><td class="n"><b>${fmt0(r.sav)}</b></td><td class="n ${r.sav >= r.goal ? 'pos' : 'hint'}">${fmt0(r.goal)}</td></tr>`;
-      if (S.showSec) row += `<tr class="fc-sec"><td colspan="7">${D.groups.filter(g => g.type === 'expense' && r.byGroup[g.id]).sort((a, b) => r.byGroup[b.id] - r.byGroup[a.id]).map(g => `<span><span class="gdot" style="background:var(--gd${groupColorIdx(g.id)})"></span>${esc(g.name)} ${fmt0(r.byGroup[g.id])}</span>`).join('')}</td></tr>`;
-      return row; }).join('') + `</tbody></table></div></div>`;
+        ${money(r.net)}<td class="n"><b>${fmt0(r.sav)}</b></td><td class="n ${r.sav >= r.goal ? 'pos' : 'hint'}">${fmt0(r.goal)}</td></tr>`;
+      if (long) row = row.replace('<tr>', '<tr class="fc-mo">');
+      if (S.showSec) row += secs(r.byGroup);
+      return row; };
+    if (!long) return R.map(monthRow).join('');
+    return fcByYear(R).map(g => { const on = fcOpen.has(g.y), by = {}; if (S.showSec) g.L.forEach(r => { for (const k in r.byGroup) by[k] = (by[k] || 0) + r.byGroup[k]; });
+      return `<tr class="fc-yr" data-y="${g.y}"><td><span class="caret${on ? ' on' : ''}" role="button" tabindex="0" aria-expanded="${on}" aria-label="${g.y}, show months"></span> <b>${g.y}</b></td><td></td><td class="n">${fmt0(g.inc)}</td><td class="n">${fmt0(g.exp)}</td>${money(g.net)}<td class="n"><b>${fmt0(g.last.sav)}</b></td><td class="n ${g.last.sav >= g.last.goal ? 'pos' : 'hint'}">${fmt0(g.last.goal)}</td></tr>` + (on ? g.L.map(monthRow).join('') : S.showSec ? secs(by) : ''); }).join(''); })() + `</tbody></table></div></div>`;
   $('fcBody').innerHTML = h;
 
   /* charts */
   const p = palette(); const y = todayKey().slice(0, 4);
   const act = monthsWithData().filter(m => m.startsWith(y) && !isPartial(m));
-  const labels = [...act, ...R.map(r => r.m)].map(m => mlabel(m));
+  let labels = [...act, ...R.map(r => r.m)].map(m => mlabel(m)), bars = { n: act.length, inc: [...act.map(income), ...R.map(r => r.incTotal)], exp: [...act.map(expense), ...R.map(r => r.expTotal)] };
+  if (long) { const Y = {}; act.forEach(m => { (Y[y] ??= []).push([income(m), expense(m)]); }); R.forEach(r => { (Y[r.m.slice(0, 4)] ??= []).push([r.incTotal, r.expTotal]); }); labels = Object.keys(Y); bars = { n: act.length ? 1 : 0, inc: labels.map(k => recSum(Y[k], x => x[0]) / Y[k].length), exp: labels.map(k => recSum(Y[k], x => x[1]) / Y[k].length) }; }
   $('lgFc1').innerHTML = legendHTML([[p.inc, 'Income'], [p.exp, 'Spending'], [p.inc + '66', 'Projected']]);
   mkChart('chFc1', { type: 'bar', data: { labels, datasets: [
-    { label: 'Income', data: [...act.map(income), ...R.map(r => r.incTotal)], backgroundColor: [...act.map(() => p.inc), ...R.map(() => p.inc + '55')], borderRadius: 3, borderSkipped: false, maxBarThickness: 16 },
-    { label: 'Spending', data: [...act.map(expense), ...R.map(r => r.expTotal)], backgroundColor: [...act.map(() => p.exp), ...R.map(() => p.exp + '55')], borderRadius: 3, borderSkipped: false, maxBarThickness: 16 }] }, options: baseChartOpts(p) });
+    { label: 'Income', data: bars.inc, backgroundColor: labels.map((_, i) => i < bars.n ? p.inc : p.inc + '55'), borderRadius: 3, borderSkipped: false, maxBarThickness: 16 },
+    { label: 'Spending', data: bars.exp, backgroundColor: labels.map((_, i) => i < bars.n ? p.exp : p.exp + '55'), borderRadius: 3, borderSkipped: false, maxBarThickness: 16 }] }, options: baseChartOpts(p) });
   $('lgFc2').innerHTML = legendHTML([[p.g[3], 'Projected savings'], [p.exp, 'Savings goal']]);
   mkChart('chFc2', { type: 'line', data: { labels: ['Now', ...R.map(r => mlabel(r.m))], datasets: [
-    { label: 'Projected savings', data: [F.startSav, ...R.map(r => r.sav)], borderColor: p.g[3], backgroundColor: p.g[3] + '22', fill: true, tension: .3, pointRadius: 2, borderWidth: 2 },
+    { label: 'Projected savings', data: [F.startSav, ...R.map(r => r.sav)], borderColor: p.g[3], backgroundColor: p.g[3] + '22', fill: true, tension: .3, pointRadius: long ? 0 : 2, borderWidth: 2 },
     { label: 'Savings goal', data: [sixMonthGoal(), ...R.map(r => r.goal)], borderColor: p.exp, borderDash: [6, 5], pointRadius: 0, borderWidth: 2, fill: false }] }, options: baseChartOpts(p) });
 
+  $('fcBody').querySelectorAll('.fc-yr').forEach(tr => { const go = () => { const k = tr.dataset.y; fcOpen.has(k) ? fcOpen.delete(k) : fcOpen.add(k); renderForecast(); $('fcBody').querySelector(`.fc-yr[data-y="${k}"] .caret`)?.focus({ preventScroll: true }); }; tr.onclick = go; tr.querySelector('.caret').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
   $('fcSecBtn').onclick = () => { S.showSec = !S.showSec; touch(); renderForecast(); };
   if (newLook()) forecastNew(R, F, takeHome);
 }
@@ -4736,7 +4763,7 @@ function renderFcSettings() {
     <label class="fc-sw"><span class="switch"><input type="checkbox" id="fcExtras" ${S.extras ? 'checked' : ''}><span></span></span>Include bonus / extra pay</label>
     <label class="fc-sw"><span class="switch"><input type="checkbox" id="fcGrid" ${S.grid ? 'checked' : ''}><span></span></span>Show projections in Budget</label>
 </div><div class="hint" style="margin-top:12px">${F.EM.length ? F.EM.map(x => `${esc(x.e.name || 'Pay')}: ${fmt(x.typical)} ${(SCHEDULES.find(s => s[0] === x.sched) || [, ''])[1].toLowerCase()}${x.cat ? '' : ' (no income category)'}`).join(' · ') + '. ' : 'Add who gets paid, and how often, in Settings → Household. '}${S.extras && F.extrasMo ? `Extra pay averaged ${fmt0(F.extrasMo)}/mo over the last year and is spread evenly. ` : ''}
-   ${F.mort ? `Mortgage: ${fmt(F.mort.pi)} principal & interest never changes; the ${fmt(F.mort.escrow)} escrow (taxes + insurance) is re-set once a year, next in ${mlabel(F.mort.firstAdj, true)}, up ${(F.mort.rise * 100).toFixed(1)}% each time. ` : ''}Loan payments stay flat; everything else grows ${S.inflation}%/yr. ${F.notes.length ? F.notes.join('. ') + '.' : ''}</div>`;
+   ${F.mort ? `Mortgage: ${fmt(F.mort.pi)} principal & interest never changes; the ${fmt(F.mort.escrow)} escrow (taxes + insurance) is re-set once a year, next in ${mlabel(F.mort.firstAdj, true)}, up ${(F.mort.rise * 100).toFixed(1)}% each time. ` : ''}Loan payments stay flat; everything else grows ${S.inflation}%/yr. ${F.mort?.paidOff ? `Mortgage paid off around ${mlabel(F.mort.paidOff, true)}; taxes and insurance continue. ` : ''}${F.notes.length ? F.notes.join('. ') + '.' : ''}</div>`;
   const save = () => { touch(); setTimeout(renderFcSettings, 0); };   // redraw after the box loses focus
   const num = (id, k) => $(id).onchange = e => { const v = e.target.value.trim(); S[k] = v === '' ? (['escrow', 'escrowRise'].includes(k) ? null : FC_DEF[k]) : +v; save(); };
   if ($('fcEsc')) { num('fcEsc', 'escrow'); num('fcEscR', 'escrowRise'); $('fcEscM').onchange = e => { S.escrowMonth = e.target.value; save(); }; }

@@ -55,6 +55,7 @@ Updating the app (installing a newer setup) never touches this folder.
 - **Other tabs in the new look**: the Dashboard lists what needs doing as buttons; Budget has a View options button and tucks unused categories away; the Ledger is grouped by day; Net Worth opens with a chart and what you own and owe; Import shows which months each account has and which are missing; Settings is split into tabs.
 - **Insights in the new look** has five tabs: Highlights (this month against your usual pace, plus findings as figures and small charts), Bills, Places, Save more, and Year (with the tax summary).
 - **Restore a backup** (Settings → Data file): pick one of the last 60 daily copies; the current version is kept first so a restore can be undone.
+- **Forecast length**: drag Years ahead on the Forecast tab (1 to 40 years) and set Raises per year beside it. Past one year the table goes year by year; click a year for its months. The mortgage stops at its estimated payoff, taxes and insurance continue.
 - **Forecast assumptions** (inflation, pace vs targets, bonus pay) are in Settings.
 - **Bank files recognized automatically:** Chase, Apple Card, American Express, Discover, Citi, Capital One. Others work too; you pick the columns once and they're remembered.
 
