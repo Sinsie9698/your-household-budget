@@ -1,0 +1,47 @@
+# Your Household Budget
+
+A private budgeting app that runs on your own Windows computer. Your data never leaves it unless you turn on local hosting for other devices in your home.
+
+## Install
+Download **YourHouseholdBudget-Setup-x.y.z.exe** from the [latest release](https://github.com/Sinsie9698/your-household-budget/releases/latest) and run it. It installs for your Windows user (no administrator prompt) and puts an icon on the desktop. Windows may say it "protected your PC" because the installer isn't code-signed: click **More info → Run anyway**.
+
+## Updates
+When a newer release is published here, the app says **Update available** the first time it opens and keeps an **Update available** button next to the saved time. **Update now** downloads the new installer from this repo's Releases, installs it quietly and reopens the app. Budgets aren't touched.
+
+## Publishing a new version (maintainer)
+1. Change the files in `app\`.
+2. Commit, then push a tag with the new version, for example `v1.1.0`.
+3. GitHub Actions (`.github/workflows/release.yml`) builds the installer and publishes the release. Installed copies see it within a few hours, or the next time they're opened.
+
+## Folders
+- `app\` – everything that gets installed (the app page, the small local server, logos, icon, `version.txt`, `update.json` = which GitHub repo to check for updates)
+- `installer\` – the Inno Setup script that turns `app\` into a setup .exe
+- `.github\workflows\release.yml` – builds and publishes the installer for each version tag
+
+## Try it without installing
+Double-click `app\Your Household Budget.vbs`.
+
+## Where data lives
+`%APPDATA%\Your Household Budget`
+- `budgets\` – one file per budget
+- `backups\` – a dated copy of each budget once a day (last 60 kept)
+- `logos\` – merchant logos downloaded on first use
+- `config.json` – local hosting on/off and its PIN
+- `server.log` – start/stop and error notes
+
+Updating the app (installing a newer setup) never touches this folder.
+
+## Using it
+- **First run:** the setup wizard asks for a budget name, who gets paid and how often, accounts, starting balances, then your first CSV import.
+- **Top-right:** "Signed on as …" menu (switch budgets, create a new budget, run the setup wizard), the network button for local hosting, and the settings cog.
+- **Local hosting:** the network button shares the budget with phones and computers on the same Wi-Fi. The first time, it asks for a PIN that other devices must enter, and Windows asks once to allow network sharing. Click it again to stop. Windows must treat the network as Private.
+- **Saving:** automatic. Changes save every minute and when the window closes; the top bar shows when it last saved.
+- **Undo:** Ctrl+Z undoes the last change, Ctrl+Y redoes it.
+- **Sandbox:** every install gets a "Sandbox" budget (marked Made-up data in the budget menu): a year of invented transactions for a typical two-income family, to explore the app without real data. "Refresh sandbox data" in that menu rebuilds it up to today.
+- **Merchant logos:** about 240 common stores and billers are matched to their websites out of the box. Any other merchant is looked up once (official site via DuckDuckGo, icon via Google); if no official site is found it keeps its letter badge. Results are remembered in `logo-lookups.json` and icons in `logos\` in the data folder.
+- **Towns you shop in** (Settings → Household): pick from the list of US towns; those names are trimmed off the end of store names in statements.
+- **Bank files recognized automatically:** Chase, Apple Card, American Express, Discover, Citi, Capital One. Others work too; you pick the columns once and they're remembered.
+
+## Credits
+Merchant website lookups: DuckDuckGo Instant Answer API.
+Town list: GeoNames (geonames.org), licensed CC BY 4.0, via the all-the-cities package.

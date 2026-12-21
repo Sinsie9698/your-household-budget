@@ -1,0 +1,4 @@
+installer/Output/
+data/
+portable.txt
+*.log
