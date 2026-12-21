@@ -203,10 +203,10 @@ table.grid-t { font-size: 13px; }
 table.grid-t th, table.grid-t td { padding: 4px 8px; }
 table.grid-t td.n { min-width: 0; }
 /* Net worth fits the window: no sideways scroll bar (text shrinks a little on smaller windows) */
-#nwTable { width: 100%; font-size: clamp(10.5px, 0.72vw, 12.5px); }
-#nwTable td, #nwTable th { padding-left: 4px; padding-right: 4px; }
-#nwTable td:first-child { min-width: 150px; max-width: 240px; white-space: normal; }
-#nwTable input.cell { min-width: 0; padding: 3px 2px; font-size: inherit; font-family: inherit; }
+#nwTable { width: 100%; font-size: clamp(10px, 0.72vw, 12.5px); }
+#nwTable td, #nwTable th { padding-left: 3px; padding-right: 3px; }
+#nwTable td:first-child { min-width: 130px; max-width: 220px; white-space: normal; }
+#nwTable input.cell { min-width: 0; padding: 3px 1px; font-size: inherit; font-family: inherit; letter-spacing: -0.01em; }
 .toolbar select { max-width: 230px; }
 
 /* drill-down */
@@ -743,6 +743,7 @@ h2 .help { vertical-align: 5px; }
 .dlg-bg { position: fixed; inset: 0; background: rgba(20,18,30,.45); z-index: 95; display: grid; place-items: center; padding: 20px; }
 .dlg { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); width: min(440px, 100%); padding: 22px 24px; }
 .dlg h3 { margin: 0 0 12px; font-size: 17px; }
+.dlg-fld { display: flex; flex-direction: column; gap: 6px; font-size: 13px; margin-top: 4px; } .dlg-fld input, .dlg-fld select { width: 100%; box-sizing: border-box; }
 .dlg .url { font-size: 18px; font-weight: 700; color: var(--pen, var(--accent)); margin: 8px 0; user-select: all; }
 .dlg .foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
 .dlg input[type=password] { width: 100%; box-sizing: border-box; font-size: 20px; letter-spacing: .25em; text-align: center; margin-top: 8px; }
@@ -828,7 +829,7 @@ h2 .help { vertical-align: 5px; }
         <div class="chart-box tall"><canvas id="chGroups"></canvas></div>
       </div>
       <div class="card">
-        <h3>Net worth</h3>
+        <h3>Net Worth</h3>
         <div class="sub">Month-end snapshots · home counted at value minus mortgage</div>
         <div class="legend" id="lgNW"></div>
         <div class="chart-box tall"><canvas id="chNW"></canvas></div>
@@ -900,7 +901,7 @@ h2 .help { vertical-align: 5px; }
   <!-- NET WORTH -->
   <section class="view" id="view-nw">
     <div class="toolbar">
-      <h2>Net worth</h2>
+      <h2>Net Worth</h2>
       <label class="inline">Year <select id="nwYear"></select></label>
       <label class="inline"><input type="checkbox" id="nwArchived"> Show closed accounts</label>
       <div class="spacer"></div>
@@ -914,7 +915,7 @@ h2 .help { vertical-align: 5px; }
 
   <!-- INSIGHTS -->
   <section class="view" id="view-forecast">
-    <div class="toolbar"><h2>Forecast</h2><span class="hint">Projected income, spending and savings through the end of next year</span></div>
+    <div class="toolbar"><h2>Forecast<span class="help help-wide" tabindex="0" data-tip="Projected income, spending and savings through the end of next year. These months haven't happened, so nothing here is saved or counted in any total, average, chart or recommendation. Change how it's projected in Settings → Forecast assumptions.">?</span></h2></div>
     <div id="fcBody"></div>
   </section>
 
@@ -1195,12 +1196,12 @@ async function connectFolder(pick) {
     const cache = readCache();
     if (fileData) {
       const keepLocal = !!(cache?.unsynced && cache.data && (cache.data.savedAt || '') > (fileData.savedAt || '') &&
-        confirm('This browser has changes that were never written to the file (last change ' + new Date(cache.data.savedAt).toLocaleString() + ').\n\nOK = keep those changes and write them to the file\nCancel = load the file as-is and discard them'));
+        await askConfirm('Keep unsaved changes?', 'This window has changes that were never written to the file (last change ' + esc(new Date(cache.data.savedAt).toLocaleString()) + ').', 'Keep my changes', { cancel: 'Load the file' }));
       D = migrate(keepLocal ? cache.data : fileData);
       connected = true; reindex(); ver++;
       if (keepLocal) await saveNow();
     } else {
-      if (!confirm('No ' + DATA_FILE + ' found in "' + dirHandle.name + '".\n\nCreate one there with the data currently shown?\n(If you meant a different folder, press Cancel and choose again.)')) { showReconnect(); return; }
+      if (!(await askConfirm('Create a budget file here?', 'No ' + esc(DATA_FILE) + ' found in “' + esc(dirHandle.name) + '”. Create one there with the data currently shown? If you meant a different folder, cancel and choose again.', 'Create'))) { showReconnect(); return; }
       connected = true; reindex(); ver++; await saveNow();
     }
     writeCache(false);
@@ -1235,7 +1236,7 @@ async function tryServer() {
       const fileData = await r.json();
       const newer = !!(cache?.unsynced && cache.data && (cache.data.savedAt || '') > (fileData.savedAt || ''));
       const keepLocal = newer && (cache.base === serverVersion ||   // file unchanged since: these are just this window's last unsaved edits
-        confirm('This browser has changes that never reached the budget file (last change ' + new Date(cache.data.savedAt).toLocaleString() + ').\n\nOK = keep those changes and save them to the file\nCancel = load the file as-is'));
+        await askConfirm('Keep unsaved changes?', 'This window has changes that never reached the budget file (last change ' + esc(new Date(cache.data.savedAt).toLocaleString()) + ').', 'Keep my changes', { cancel: 'Load the file' }));
       D = migrate(keepLocal ? cache.data : fileData); reindex(); ver++;
       if (keepLocal) await saveToServer(); else writeCache(false);
     } else { reindex(); ver++; await saveToServer(); }
@@ -1838,8 +1839,8 @@ function openMerchantCell(m, cid, mer, roll) {
     <div class="toolbar" style="margin-top:12px"><button class="btn small" onclick="closeDrawer();gotoTx({month:'${m}',cat:'${cid}',q:${JSON.stringify(mer).replace(/"/g, '&quot;')}})">Open in Ledger →</button>
     <button class="btn small" onclick="renameMerchant(${JSON.stringify(mer).replace(/"/g, '&quot;')})">Rename / merge merchant…</button></div>`);
 }
-function renameMerchant(oldName) {
-  const nn = prompt(`Rename "${oldName}" to (type an existing merchant's name to merge them):`, oldName);
+async function renameMerchant(oldName) {
+  const nn = await askText('Rename merchant', `New name for “${esc(oldName)}” (type an existing merchant's name to merge them)`, oldName, 'Rename');
   if (!nn || nn.trim() === oldName) return;
   let n = 0; D.transactions.forEach(t => { if (merchantOf(t) === oldName) { t.merchant = nn.trim(); n++; } });
   const samples = new Set(D.transactions.filter(t => t.merchant === nn.trim()).map(t => suggestPattern(t.desc)));
@@ -2130,7 +2131,7 @@ function renderImportMap() {
   $('imFlip').onchange = () => { imp.flip = $('imFlip').checked; renderImportMap(); };
   $('imAcct').onchange = () => {
     let v = $('imAcct').value;
-    if (v === '__new') { const a = promptNewAccount(); v = a ? a.id : ''; }
+    if (v === '__new') { promptNewAccount().then(a => { imp.account = a ? a.id : ''; imp.flip = null; renderImportMap(); }); return; }
     imp.account = v; imp.flip = null; renderImportMap();
   };
   $('imSkip').onclick = () => nextImport();
@@ -2152,11 +2153,13 @@ function renderImportMap() {
     tr.querySelector('.imInc').onchange = (e) => { imp.overrides['inc' + i] = e.target.checked; renderImportMap(); };
   });
 }
-function promptNewAccount() {
-  const name = prompt('Account name (e.g. "Chase Freedom Card", "Main Checking")'); if (!name) return null;
+async function promptNewAccount() {
   const kinds = ['Checking', 'Savings', 'Credit Card', 'Retirement', 'Investment', 'Property', 'Mortgage', 'Loan'];
-  const k = prompt('Account kind. Type one of:\n' + kinds.join(', '), 'Credit Card');
-  const kind = kinds.find(x => x.toLowerCase() === (k || '').trim().toLowerCase()) || 'Checking';
+  let kind = 'Checking';
+  const a0 = await dialog(`<h3>Add an account</h3><label class="dlg-fld">Name<input type="text" class="dlg-text" placeholder="e.g. Main Checking"></label>
+    <label class="dlg-fld" style="margin-top:10px">Kind<select id="dlgKind">${kinds.map(k => `<option>${k}</option>`).join('')}</select></label>`,
+    [{ label: 'Cancel', value: null }, { label: 'Add account', value: 1, primary: true }], { onClose: (bg) => { kind = bg.querySelector('#dlgKind')?.value || kind; } });
+  const name = a0.value ? (a0.input || '').trim() : ''; if (!name) return null;
   const a = { id: uid('a'), name: name.trim(), kind, type: ['Credit Card', 'Mortgage', 'Loan'].includes(kind) ? 'liability' : 'asset', archived: false, goal: null, note: '' };
   D.accounts.push(a); touch({ reindex: true }); return a;
 }
@@ -2197,9 +2200,9 @@ function renderImportHistory() {
     D.imports.slice(0, 50).map(x => `<tr><td>${new Date(x.at).toLocaleDateString()}</td><td>${esc(x.file)}</td><td>${esc(acctById[x.account]?.name || '')}</td><td>${x.from || ''} → ${x.to || ''}</td><td class="n">${x.count}</td>
       <td><button class="btn small danger" onclick="undoImport('${x.id}')">Undo</button></td></tr>`).join('') + '</tbody></table></div>' : 'No imports yet.';
 }
-function undoImport(id) {
+async function undoImport(id) {
   const n = D.transactions.filter(t => t.importId === id).length;
-  if (!confirm(`Remove the ${n} transactions from this import?`)) return;
+  if (!(await askConfirm('Undo this import?', `This removes the ${n} transactions it added.`, 'Remove', { danger: true }))) return;
   D.transactions = D.transactions.filter(t => t.importId !== id); D.imports = D.imports.filter(x => x.id !== id); touch(); renderView(); toast('Import removed');
 }
 
@@ -2225,7 +2228,7 @@ function renderNW() {
       const s = startOf(a.id), l = lastIn(a.id); const ch = s != null && l != null ? l - s : null;
       const good = ch == null ? '' : (type === 'asset' ? ch >= 0 : ch <= 0) ? 'pos' : 'neg';
       h += `<tr class="${a.archived ? 'archived' : ''}"><td title="${esc([a.note, D.balanceEdits?.byAcct?.[a.id] ? 'Last updated ' + new Date(D.balanceEdits.byAcct[a.id]).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''].filter(Boolean).join('\n'))}">${logoHTML(a.name, 18)}${esc(a.name)} <span class="hint">${esc(a.kind)}</span></td>` +
-        ms.map(m => { const v = D.balances[m]?.[a.id]; return `<td class="n" style="padding:1px 2px"><input class="cell ${v == null ? 'blank' : ''}" data-m="${m}" data-a="${a.id}" ${v != null ? `data-full="${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}" title="${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}"` : ''} value="${v != null ? Math.round(v).toLocaleString('en-US') : ''}" placeholder="–"></td>`; }).join('') +
+        ms.map(m => { const v = D.balances[m]?.[a.id]; return `<td class="n" style="padding:1px 2px"><input class="cell ${v == null ? 'blank' : ''}" data-m="${m}" data-a="${a.id}" value="${v != null ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''}" placeholder="–"></td>`; }).join('') +
         `<td class="n sum ${good}">${ch == null ? '' : (ch >= 0 ? '+' : '') + fmt(ch)}${ch != null && s ? ` <span class="hint">(${pct(ch / Math.abs(s))})</span>` : ''}</td>
          <td class="n" ${a.goalRule === 'x6' ? 'title="6 × average monthly expenses (last 12 months, one-time moving/closing costs left out). Updates as your spending changes."' : ''}>${goalOf(a) ? `${fmt0(goalOf(a))}${a.goalRule === 'x6' ? ' <span class="hint">6 mo</span>' : ''} <span class="hint">${l != null ? pct(l / goalOf(a)) : ''}</span>` : ''}</td></tr>`;
     }
@@ -2252,10 +2255,10 @@ function nwUpdatedHTML() {
   const stale = days > 35;
   return `<span class="nw-upd ${stale ? 'stale' : ''}"><b>Last updated</b> ${when.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}${exact ? ' at ' + when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''} <span class="hint">(${ago}) · ${esc(what)}</span>${stale ? ' <span class="hint">· time for a fresh update</span>' : ''}</span>`;
 }
-function copyPrevBalances() {
+async function copyPrevBalances() {
   const nm = nwMonths(); const last = nm[nm.length - 1]; if (!last) return toast('No balances to copy yet');
   const target = addMonths(last, 1);
-  if (!confirm(`Copy all ${mlabel(last, true)} balances into ${mlabel(target, true)}? Then you only need to change the ones that moved.`)) return;
+  if (!(await askConfirm(`Copy ${mlabel(last, true)} balances?`, `This copies every ${mlabel(last, true)} balance into ${mlabel(target, true)}. Then you only need to change the ones that moved.`, 'Copy balances'))) return;
   D.balances[target] = { ...D.balances[last] }; D.balanceDates[target] = todayISO(); noteBalanceEdit(null, target); touch();
   $('nwYear').value = target.slice(0, 4); renderNW(); toast(`Copied to ${mlabel(target)}`);
 }
@@ -2283,7 +2286,7 @@ function renderSettings() {
     <td><select data-f="kind">${KIND_ORDER.map(k => `<option ${k === a.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></td>
     <td class="n"><input class="cell" data-f="goal" value="${a.goal ?? ''}" placeholder="–" style="width:100px;min-width:0"></td>
     <td><input type="checkbox" data-f="archived" ${a.archived ? 'checked' : ''}></td></tr>`).join('') +
-    `<tr><td colspan="4"><button class="btn small" onclick="promptNewAccount();renderSettings()">+ Add account</button></td></tr></tbody>`;
+    `<tr><td colspan="4"><button class="btn small" onclick="promptNewAccount().then(renderSettings)">+ Add account</button></td></tr></tbody>`;
   lockSandboxSettings();
 }
 
@@ -2658,16 +2661,25 @@ function renderWhoMenu() {
   if ($('wmSetup')) $('wmSetup').onclick = () => { closeWho(); openSetup(); };
 }
 function closeWho() { $('whoWrap')?.classList.remove('open'); }
-function dialog(html, buttons) {
+function dialog(html, buttons, { onClose } = {}) {
   return new Promise(res => {
     const bg = document.createElement('div'); bg.className = 'dlg-bg';
-    bg.innerHTML = `<div class="dlg">${html}<div class="foot">${buttons.map((b, i) => `<button class="btn ${b.primary ? 'primary' : ''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+    bg.innerHTML = `<div class="dlg">${html}<div class="foot">${buttons.map((b, i) => `<button class="btn ${b.primary ? 'primary' : ''} ${b.danger ? 'danger' : ''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
     document.body.appendChild(bg);
-    const done = (v) => { const inp = bg.querySelector('input'); const val = inp ? inp.value : null; bg.remove(); res({ value: v, input: val }); };
+    const done = (v) => { const inp = bg.querySelector('input'); const val = inp ? inp.value : null; onClose?.(bg); bg.remove(); res({ value: v, input: val }); };
     bg.querySelectorAll('.foot button').forEach(b => b.onclick = () => done(buttons[+b.dataset.i].value));
     bg.onclick = (e) => { if (e.target === bg) done(null); };
     const inp = bg.querySelector('input'); if (inp) { inp.focus(); inp.onkeydown = (e) => { if (e.key === 'Enter') done(buttons.find(b => b.primary)?.value); }; }
   });
+}
+/* in-app replacements for the browser's confirm() and prompt() boxes */
+async function askConfirm(title, body, ok = 'OK', { danger = false, cancel = 'Cancel' } = {}) {
+  const a = await dialog(`<h3>${esc(title)}</h3>${body ? `<div>${body}</div>` : ''}`, [{ label: cancel, value: null }, { label: ok, value: 1, primary: true, danger }]);
+  return !!a.value;
+}
+async function askText(title, label, value = '', ok = 'OK') {
+  const a = await dialog(`<h3>${esc(title)}</h3><label class="dlg-fld">${label}<input type="text" class="dlg-text" value="${esc(value)}"></label>`, [{ label: 'Cancel', value: null }, { label: ok, value: 1, primary: true }]);
+  return a.value ? (a.input ?? '').trim() : null;
 }
 async function postLan(body) {
   const r = await fetch('api/lan', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Budget-App': '1' }, body: JSON.stringify(body) });
@@ -2995,7 +3007,7 @@ function wire() {
   });
   $('txTable').addEventListener('click', e => { if (e.target.closest('.txEdit')) editTx(D.transactions.find(x => x.id === e.target.closest('tr').dataset.id)); });
   $('btnBulkApply').onclick = () => { const c = $('txBulkCat').value; D.transactions.forEach(t => { if (txSelected.has(t.id)) t.categoryId = c || null; }); txSelected.clear(); touch(); renderTx(); toast('Updated'); };
-  $('btnBulkDelete').onclick = () => { if (!confirm(`Delete ${txSelected.size} transactions?`)) return; D.transactions = D.transactions.filter(t => !txSelected.has(t.id)); txSelected.clear(); touch(); renderTx(); };
+  $('btnBulkDelete').onclick = async () => { if (!(await askConfirm(`Delete ${txSelected.size} transactions?`, 'This can be undone with Ctrl+Z.', 'Delete', { danger: true }))) return; D.transactions = D.transactions.filter(t => !txSelected.has(t.id)); txSelected.clear(); touch(); renderTx(); };
   // import
   const drop = $('drop');
   drop.onclick = () => $('impFile').click();
@@ -3015,12 +3027,9 @@ function wire() {
     touch(); renderNW();
     const next = document.querySelector(`#nwTable input[data-m="${m}"][data-a="${el.dataset.a}"]`)?.closest('tr')?.nextElementSibling?.querySelector(`input[data-m="${m}"]`); next?.focus(); next?.select();
   });
-  // cells show whole dollars so the table fits; the exact amount appears while editing
-  $('nwTable').addEventListener('focusin', e => { const i = e.target; if (i.dataset?.full && !i.dataset.editing) { i.dataset.short = i.value; i.dataset.editing = '1'; i.value = i.dataset.full; i.select?.(); } });
-  $('nwTable').addEventListener('focusout', e => { const i = e.target; if (i.dataset?.editing) { delete i.dataset.editing; if (i.value === i.dataset.full) i.value = i.dataset.short; } });
   $('nwTable').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.a) e.target.dispatchEvent(new Event('change', { bubbles: true })); });
   $('btnCopyPrev').onclick = copyPrevBalances;
-  $('btnAddAcct').onclick = () => { if (promptNewAccount()) renderNW(); };
+  $('btnAddAcct').onclick = async () => { if (await promptNewAccount()) renderNW(); };
   // settings
   $('btnPickFolder').onclick = () => fsSupported() ? connectFolder(true) : toast('Folder saving needs Chrome or Edge');
   $('btnExportJson').onclick = exportYHB;
@@ -3654,10 +3663,8 @@ function renderForecast() {
   const goalHit = R.find(r => r.sav >= r.goal);
   const last = R[R.length - 1];
   const inp = (id, v, attrs = '') => `<input id="${id}" value="${esc(String(v ?? ''))}" ${attrs}>`;
-  let h = `<div class="fc-banner"><b>Projection.</b> These months haven't happened. Nothing here is saved or counted in any total, average, chart or recommendation.</div>
-  <div class="card fc-assume"><div class="fc-assume-line"><span>Inflation <b>${S.inflation}%</b>/yr · spending at <b>${S.basis === 'targets' ? 'your targets' : 'your current pace'}</b> · bonus pay ${S.extras ? 'included' : 'left out'}</span><button class="btn small" id="fcToSettings">Change assumptions</button></div>  <div class="hint" style="margin-top:8px">${F.EM.length ? F.EM.map(x => `${esc(x.e.name || 'Pay')}: ${fmt(x.typical)} ${(SCHEDULES.find(s => s[0] === x.sched) || [, ''])[1].toLowerCase()}${x.cat ? '' : ' (no income category)'}`).join(' · ') + '. ' : 'Add who gets paid, and how often, in Settings → Household. '}${S.extras && F.extrasMo ? `Extra pay averaged ${fmt0(F.extrasMo)}/mo over the last year and is spread evenly. ` : ''}
-   ${F.mort ? `Mortgage: ${fmt(F.mort.pi)} principal & interest never changes; the ${fmt(F.mort.escrow)} escrow (taxes + insurance) is re-set once a year, next in ${mlabel(F.mort.firstAdj, true)}, up ${(F.mort.rise * 100).toFixed(1)}% each time. ` : ''}Loan payments stay flat; everything else grows ${S.inflation}%/yr. ${F.notes.length ? F.notes.join('. ') + '.' : ''}</div></div>`;
-  h += `<div class="grid g4" style="margin-top:18px">
+  let h = '';
+  h += `<div class="grid g4">
     <div class="card tile t-inc"><div class="label">Take-home / month</div><div class="value">${fmt0(takeHome)}</div><div class="delta">${F.EM.map(x => `${esc(x.e.name || 'Pay')} ${fmt0(x.perMonth)}`).join(' · ') || 'No earners set up yet'}</div></div>
     <div class="card tile t-exp"><div class="label">Projected spending / month</div><div class="value">${fmt0(avg(r => r.expTotal))}</div><div class="delta">${S.basis === 'targets' ? 'Using your targets' : 'At your current pace'} · ${fmt0(R[0].expTotal)} → ${fmt0(last.expTotal)} with inflation</div></div>
     <div class="card tile t-sav"><div class="label">Projected left over / month</div><div class="value">${fmt0(avg(r => r.net))}</div><div class="delta">${(avg(r => r.net) / avg(r => r.incTotal) * 100).toFixed(0)}% savings rate · ${fmt0(recSum(R, r => r.net))} over ${R.length} months</div></div>
@@ -3690,13 +3697,12 @@ function renderForecast() {
     { label: 'Projected savings', data: [F.startSav, ...R.map(r => r.sav)], borderColor: p.g[3], backgroundColor: p.g[3] + '22', fill: true, tension: .3, pointRadius: 2, borderWidth: 2 },
     { label: 'Savings goal', data: [sixMonthGoal(), ...R.map(r => r.goal)], borderColor: p.exp, borderDash: [6, 5], pointRadius: 0, borderWidth: 2, fill: false }] }, options: baseChartOpts(p) });
 
-  $('fcToSettings').onclick = () => { switchView('settings'); setTimeout(() => $('fcSetCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
   $('fcSecBtn').onclick = () => { S.showSec = !S.showSec; touch(); renderForecast(); };
 }
 /* Settings → Forecast assumptions (moved here from the Forecast tab) */
 function renderFcSettings() {
   const box = $('fcSetBody'); if (!box) return;
-  const S = fcSettings(); let F; try { F = fcModel(); } catch { F = { mort: null }; }
+  const S = fcSettings(); let F; try { F = fcModel(); } catch { F = { mort: null, EM: [], notes: [] }; }
   const inp = (id, v, attrs = '') => `<input id="${id}" value="${esc(String(v ?? ''))}" ${attrs}>`;
   box.innerHTML = `<div class="fc-grid">
     <label>Inflation per year<span class="fc-in">${inp('fcInfl', S.inflation, 'type="number" step="0.1" style="width:70px"')} %</span></label>
@@ -3706,7 +3712,8 @@ function renderFcSettings() {
     <label>Spending based on<span class="seg" id="fcBasis"><button data-b="pace" class="${S.basis === 'pace' ? 'active' : ''}">Current pace</button><button data-b="targets" class="${S.basis === 'targets' ? 'active' : ''}">Your targets</button></span></label>
     <label class="fc-sw"><span class="switch"><input type="checkbox" id="fcExtras" ${S.extras ? 'checked' : ''}><span></span></span>Include bonus / extra pay</label>
     <label class="fc-sw"><span class="switch"><input type="checkbox" id="fcGrid" ${S.grid ? 'checked' : ''}><span></span></span>Show projections in Budget</label>
-</div>`;
+</div><div class="hint" style="margin-top:12px">${F.EM.length ? F.EM.map(x => `${esc(x.e.name || 'Pay')}: ${fmt(x.typical)} ${(SCHEDULES.find(s => s[0] === x.sched) || [, ''])[1].toLowerCase()}${x.cat ? '' : ' (no income category)'}`).join(' · ') + '. ' : 'Add who gets paid, and how often, in Settings → Household. '}${S.extras && F.extrasMo ? `Extra pay averaged ${fmt0(F.extrasMo)}/mo over the last year and is spread evenly. ` : ''}
+   ${F.mort ? `Mortgage: ${fmt(F.mort.pi)} principal & interest never changes; the ${fmt(F.mort.escrow)} escrow (taxes + insurance) is re-set once a year, next in ${mlabel(F.mort.firstAdj, true)}, up ${(F.mort.rise * 100).toFixed(1)}% each time. ` : ''}Loan payments stay flat; everything else grows ${S.inflation}%/yr. ${F.notes.length ? F.notes.join('. ') + '.' : ''}</div>`;
   const save = () => { touch(); setTimeout(renderFcSettings, 0); };   // redraw after the box loses focus
   const num = (id, k) => $(id).onchange = e => { const v = e.target.value.trim(); S[k] = v === '' ? (['escrow', 'escrowRise'].includes(k) ? null : FC_DEF[k]) : +v; save(); };
   if ($('fcEsc')) { num('fcEsc', 'escrow'); num('fcEscR', 'escrowRise'); $('fcEscM').onchange = e => { S.escrowMonth = e.target.value; save(); }; }
