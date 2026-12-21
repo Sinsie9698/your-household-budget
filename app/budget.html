@@ -2553,6 +2553,7 @@ const apiUrl = (p) => p + (BID ? '?b=' + encodeURIComponent(BID) : '');
 const newBudgetId = () => 'b-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 async function loadServerInfo() {
   try { const r = await fetch('api/info', { cache: 'no-store' }); if (r.ok) SRV = await r.json(); } catch {}
+  if (SRV.version) document.title = 'Your Household Budget ' + SRV.version;   // version shows in the window's title bar
   try { const r = await fetch('api/budgets', { cache: 'no-store' }); if (r.ok) BUDGETS = (await r.json()).budgets || []; } catch {}
 }
 function pickBudget() {

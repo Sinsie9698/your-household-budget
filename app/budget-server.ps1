@@ -166,7 +166,7 @@ function Get-UpdateInfo([bool]$force) {
       [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
       $rel = Invoke-RestMethod -TimeoutSec 8 -UserAgent 'YourHouseholdBudget' -Uri "https://api.github.com/repos/$updateRepo/releases/latest"
       $asset = @($rel.assets | Where-Object { $_.name -like '*Setup*.exe' }) | Select-Object -First 1
-      $script:updateCache = @{ latest = ([string]$rel.tag_name).TrimStart('v'); page = [string]$rel.html_url; notes = [string]$rel.body; installer = $(if ($asset) { [string]$asset.browser_download_url } else { '' }) }
+      $script:updateCache = @{ latest = ([string]$rel.tag_name).TrimStart('v', 'V', '.'); page = [string]$rel.html_url; notes = [string]$rel.body; installer = $(if ($asset) { [string]$asset.browser_download_url } else { '' }) }
       $script:updateCheckedAt = Get-Date
     } catch { Log ('Update check failed: ' + $_.Exception.Message); return @{ current = $appVersion; newer = $false; error = 'offline' } }
   }
