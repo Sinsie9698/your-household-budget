@@ -898,6 +898,10 @@ html[data-look="new"][data-theme="dark"] {
 html[data-look="new"]:is([data-theme="dark"], [data-theme="midnight"], [data-theme="forest"], [data-theme="espresso"]) { --rail: var(--surface); --rail-ink: var(--ink-2); --rail-act: var(--accent); --rail-act-ink: var(--accent-ink); }
 @media (prefers-color-scheme: dark) { html[data-look="new"]:not([data-theme]) { --rail: var(--surface); --rail-ink: var(--ink-2); --rail-act: var(--accent); --rail-act-ink: var(--accent-ink); } }
 
+/* current month in Budget: a clean amber on dark themes */
+html[data-look="new"]:is([data-theme="dark"], [data-theme="midnight"], [data-theme="forest"], [data-theme="espresso"]) { table.grid-t td.partial { background-color: var(--warn-bg) !important; color: var(--ink) !important; } th.partial { background: var(--butter) !important; color: var(--butter-ink) !important; } }
+@media (prefers-color-scheme: dark) { html[data-look="new"]:not([data-theme]) { table.grid-t td.partial { background-color: var(--warn-bg) !important; color: var(--ink) !important; } th.partial { background: var(--butter) !important; color: var(--butter-ink) !important; } } }
+
 /* parts that only exist in the new look */
 #dashHero, .month-step { display: none; }
 
@@ -1121,11 +1125,11 @@ html[data-look="new"] {
 /* the switch in Settings (shown in both looks) */
 .look-card { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
 .look-card h3 { margin: 0 !important; } .look-card .lk-t { flex: 1; } .look-card .switch { transform: scale(1.15); }
-.look-prev { width: 104px; height: 66px; border-radius: 9px; background: #e9f0fb; display: flex; overflow: hidden; flex: none; } .look-prev > i { width: 17px; background: #1d3fbb; }
-.look-prev > div { flex: 1; padding: 9px; display: flex; flex-direction: column; gap: 6px; } .look-prev b { height: 7px; width: 60%; border-radius: 3px; background: #14213d; } .look-prev span { height: 20px; display: flex; gap: 2px; border-radius: 5px; overflow: hidden; } .look-prev span i { background: #3457d5; flex: 4; } .look-prev span i:nth-child(2) { background: #d94a30; flex: 3; } .look-prev span i:nth-child(3) { background: #1583b0; flex: 2; } .look-prev span i:nth-child(4) { background: #ffd35c; flex: 3; } .look-prev u { height: 6px; background: #fff; border-radius: 3px; }
+.look-prev { width: 104px; height: 66px; border-radius: 9px; background: #0c1430; display: flex; overflow: hidden; flex: none; } .look-prev > i { width: 17px; background: #24356f; }
+.look-prev > div { flex: 1; padding: 9px; display: flex; flex-direction: column; gap: 6px; } .look-prev b { height: 7px; width: 60%; border-radius: 3px; background: #eef3ff; } .look-prev span { height: 20px; display: flex; gap: 2px; border-radius: 5px; overflow: hidden; } .look-prev span i { background: #8facff; flex: 4; } .look-prev span i:nth-child(2) { background: #ff9277; flex: 3; } .look-prev span i:nth-child(3) { background: #6cc8ee; flex: 2; } .look-prev span i:nth-child(4) { background: #ffd35c; flex: 3; } .look-prev u { height: 6px; background: #26335f; border-radius: 3px; }
 /*NL-END*/
 </style>
-<script>try { if (localStorage.getItem('your-household-budget-look') === 'new') document.documentElement.dataset.look = 'new'; } catch {}</script></head><body>
+<script>try { if (localStorage.getItem('your-household-budget-look') === 'new') { document.documentElement.dataset.look = 'new'; const t = localStorage.getItem('your-household-budget-look-theme') || 'dark'; if (t !== 'auto') document.documentElement.dataset.theme = t; } } catch {}</script></head><body>
 <header class="top">
   <div class="top-row">
     <div class="brand" role="link" tabindex="0" title="Go to Dashboard" onclick="switchView('dash')" onkeydown="if(event.key==='Enter')switchView('dash')"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M8 15.5 16 9l8 6.5V23a1 1 0 0 1-1 1h-4.5v-5h-5v5H9a1 1 0 0 1-1-1z" fill="var(--page)"/></svg></span><span class="brand-t" id="brandHH">Your Household Budget</span></div>
@@ -2995,7 +2999,7 @@ function chartFont() { if (window.Chart) Chart.defaults.font.family = newLook() 
 function setLook(on) {
   if (on) document.documentElement.dataset.look = 'new'; else delete document.documentElement.dataset.look;
   try { on ? localStorage.setItem(LOOK_KEY, 'new') : localStorage.removeItem(LOOK_KEY); } catch {}
-  chartFont();
+  chartFont(); if (D) applyTheme();
 }
 function renderLookCard() {
   const box = $('lookCard'); if (!box) return;
@@ -3056,8 +3060,12 @@ const THEMES = [["auto", "Register (follows Windows)"], ["light", "Register ligh
 const THEME_SW = {"auto": ["#f3f5f2", "#1d2b4f", "#2b4fc7", "#2e7d5b"], "light": ["#f3f5f2", "#1d2b4f", "#2b4fc7", "#2e7d5b"], "dark": ["#10151f", "#e8ecf5", "#8fa8ff", "#5cbf93"], "sage": ["#f2f5f0", "#2f5d3e", "#3d7a52", "#2e7d4f"], "ocean": ["#f1f5f8", "#0f4c75", "#1f7ab8", "#1f8a6a"], "sunset": ["#faf5f0", "#9a3f1e", "#c4552b", "#3f8a57"], "lavender": ["#f6f4fa", "#4b3a8c", "#6a55d0", "#2c8a6c"], "slate": ["#f4f4f5", "#18181b", "#2563eb", "#15803d"], "midnight": ["#0b1020", "#9db4ff", "#9db4ff", "#5cc99a"], "forest": ["#0e1612", "#8fd1a5", "#8fd1a5", "#74d19c"], "espresso": ["#16110e", "#f0b483", "#f0b483", "#7fca9a"]};
 const NEW_SW = { auto: ['#e9f0fb', '#1d3fbb', '#ffd35c', '#f0704f'], light: ['#e9f0fb', '#1d3fbb', '#ffd35c', '#f0704f'], dark: ['#0c1430', '#8facff', '#ffd35c', '#ff9277'] };
 const PROF = () => (D.settings.profile ??= { image: 'cottage', theme: 'auto' });
+/* each look keeps its own theme: classic follows Windows until changed, the new look starts dark */
+const themeNow = () => newLook() ? (PROF().themeNew || 'dark') : (PROF().theme || 'auto');
+const setTheme = (k) => { PROF()[newLook() ? 'themeNew' : 'theme'] = k; };
 function applyTheme() {
-  const th = PROF().theme || 'auto';
+  const th = themeNow();
+  if (newLook()) try { localStorage.setItem('your-household-budget-look-theme', th); } catch {}   // used before the budget loads, so there's no light flash
   if (th === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = th;
 }
 function homeImgHTML(img) {
@@ -3073,10 +3081,10 @@ function renderProfile() {
     (custom ? `<button data-home="__custom" class="sel" title="Your picture"><img alt="" src="${esc(P.image)}"></button>` : '') +
     `</div><button class="btn small" id="pfUpload">Upload your own…</button><input type="file" id="pfFile" accept="image/*" hidden>
     <div class="prof-lbl">Theme</div><div class="theme-pick">` +
-    THEMES.map(([k, l]) => `<button data-theme-k="${k}" class="${(P.theme || 'auto') === k ? 'sel' : ''}"><div class="sw">${(newLook() && NEW_SW[k] || THEME_SW[k]).map(c => `<span style="background:${c}"></span>`).join('')}</div>${esc(newLook() ? l.replace('Register', 'Enamel') : l)}</button>`).join('') + `</div>`;
+    THEMES.map(([k, l]) => `<button data-theme-k="${k}" class="${themeNow() === k ? 'sel' : ''}"><div class="sw">${(newLook() && NEW_SW[k] || THEME_SW[k]).map(c => `<span style="background:${c}"></span>`).join('')}</div>${esc(newLook() ? l.replace('Register', 'Enamel') : l)}</button>`).join('') + `</div>`;
   $('pfName').onchange = e => { HH().name = e.target.value.trim(); touch(); renderBrand(); };
   $('profBody').querySelectorAll('[data-home]').forEach(b => b.onclick = () => { if (b.dataset.home === '__custom') return; P.image = b.dataset.home; touch(); renderBrandMark(); renderProfile(); });
-  $('profBody').querySelectorAll('[data-theme-k]').forEach(b => b.onclick = () => { P.theme = b.dataset.themeK; touch(); applyTheme(); renderProfile(); });
+  $('profBody').querySelectorAll('[data-theme-k]').forEach(b => b.onclick = () => { setTheme(b.dataset.themeK); touch(); applyTheme(); renderProfile(); });
   $('pfUpload').onclick = () => $('pfFile').click();
   $('pfFile').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
