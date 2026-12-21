@@ -177,16 +177,62 @@ function Get-UpdateInfo([bool]$force) {
   $u = $script:updateCache
   return @{ current = $appVersion; latest = $u.latest; newer = ((Compare-Version $u.latest $appVersion) -gt 0); page = $u.page; notes = $u.notes; canInstall = [bool]$u.installer }
 }
+# The download runs in the background so the server can keep answering; the app asks /api/update-progress how far along it is.
+$upd = $null
 function Start-Update {
+  if ($script:upd -and $script:upd.stage -ne 'failed') { return '' }   # already running
   $u = Get-UpdateInfo $true
   if (-not $u.newer -or -not $script:updateCache.installer) { return 'no-update' }
   $url = $script:updateCache.installer
   if ($url -notmatch '^https://github\.com/') { return 'bad-source' }   # only ever install from GitHub release downloads
   $dest = Join-Path $env:TEMP ('YourHouseholdBudget-Setup-' + $u.latest + '.exe')
-  try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 180 -Uri $url -OutFile $dest } catch { Log ('Update download failed: ' + $_.Exception.Message); return 'download-failed' }
-  Log ('Installing update ' + $u.latest)
-  Start-Process -FilePath $dest -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/UPDATE=1'
+  $resp = $null; $out = $null
+  try {
+    $rq = [System.Net.HttpWebRequest]::Create($url); $rq.UserAgent = 'YourHouseholdBudget'; $rq.Timeout = 30000
+    $resp = $rq.GetResponse()
+    $out = [System.IO.File]::Create($dest)
+    $task = $resp.GetResponseStream().CopyToAsync($out)
+    $script:upd = @{ stage = 'downloading'; version = $u.latest; dest = $dest; resp = $resp; out = $out; task = $task; got = [long]0; total = [long]$resp.ContentLength; movedAt = (Get-Date); readyAt = $null; seen = $false; error = '' }
+  } catch {
+    Log ('Update download failed: ' + $_.Exception.Message)
+    if ($out) { try { $out.Dispose() } catch {} }
+    if ($resp) { try { $resp.Close() } catch {} }
+    return 'download-failed'
+  }
+  Log ('Downloading update ' + $u.latest)
   return ''
+}
+function Stop-Update([string]$code, [string]$why) {
+  Log ('Update failed (' + $code + '): ' + $why)
+  try { $script:upd.resp.Close() } catch {}
+  try { $script:upd.out.Dispose() } catch {}
+  $script:upd.stage = 'failed'; $script:upd.error = $code
+}
+# moves a running update along; returns $true once the installer has started and this server should close
+function Step-Update {
+  $x = $script:upd
+  try {
+    if ($x.stage -eq 'downloading') {
+      if ($x.task.IsCompleted) {
+        if ($x.task.IsFaulted -or $x.task.IsCanceled) { Stop-Update 'download-failed' ([string]$x.task.Exception); return $false }
+        $x.out.Dispose(); $x.resp.Close()
+        $x.got = [long](Get-Item $x.dest).Length
+        if ($x.got -lt 1 -or ($x.total -gt 0 -and $x.got -ne $x.total)) { Stop-Update 'download-failed' ('got ' + $x.got + ' of ' + $x.total + ' bytes'); return $false }
+        $x.stage = 'installing'; $x.readyAt = Get-Date
+      } else {
+        $now = [long]$x.out.Position
+        if ($now -gt $x.got) { $x.got = $now; $x.movedAt = Get-Date }
+        elseif (((Get-Date) - $x.movedAt).TotalSeconds -gt 60) { Stop-Update 'download-failed' 'no data for 60 seconds' }
+      }
+    }
+    elseif ($x.stage -eq 'installing' -and ($x.seen -or ((Get-Date) - $x.readyAt).TotalSeconds -gt 3)) {
+      # the app window has been told; start the installer, which starts the new version when it's done
+      Log ('Installing update ' + $x.version)
+      Start-Process -FilePath $x.dest -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/UPDATE=1'
+      return $true
+    }
+  } catch { Stop-Update $(if ($x.stage -eq 'installing') { 'install-failed' } else { 'download-failed' }) $_.Exception.Message }
+  return $false
 }
 function LoginPage([string]$msg) {
 @"
@@ -210,6 +256,7 @@ $failed = @{}
 $lastPing = Get-Date; $pinged = $false
 $ctxTask = $listener.BeginGetContext($null, $null)
 while ($listener.IsListening) {
+  if ($upd -and $upd.stage -ne 'failed') { if (Step-Update) { Log 'Stopping for update.'; break } }
   if (-not $ctxTask.AsyncWaitHandle.WaitOne(1000)) {
     if ($openIfQuietAt -and (Get-Date) -gt $openIfQuietAt) { $openIfQuietAt = $null; if (-not $pinged) { Open-AppWindow } }
     # app mode: stop once no window has checked in for 3 minutes (minimized windows only check in about once a minute)
@@ -263,8 +310,12 @@ while ($listener.IsListening) {
       else {
         $err = Start-Update
         if ($err) { SendText $res 200 (J @{ ok = $false; error = $err }) }
-        else { SendText $res 200 '{"ok":true}'; try { $res.Close() } catch {}; Start-Sleep -Milliseconds 500; Log 'Stopping for update.'; break }   # the installer starts the new version
+        else { SendText $res 200 '{"ok":true}' }
       }
+    }
+    elseif ($path -eq '/api/update-progress') {
+      if (-not $upd) { SendText $res 200 '{"stage":"none"}' }
+      else { SendText $res 200 (J @{ stage = $upd.stage; got = $upd.got; total = $upd.total; error = $upd.error }); if ($upd.stage -eq 'installing') { $upd.seen = $true } }
     }
     elseif ($path -eq '/api/allow-network' -and $req.HttpMethod -eq 'POST') {
       # one-time Windows permission for local hosting; Windows shows its own "allow changes?" prompt

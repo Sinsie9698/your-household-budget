@@ -495,6 +495,17 @@ table.rt-t tr.rt-off td { opacity: .45; } table.rt-t tr.rt-off td:last-child { o
 table.rt-t td .gdot { margin-right: 8px; }
 .rt-cell { color: var(--accent); font-weight: 600; } .rt-cell::before { content: '✦ '; font-size: 10px; }
 .rt-tb { gap: 8px; }
+/* updating screen */
+.dlg.upd { width: min(440px, 100%); }
+.upd-steps { display: flex; gap: 18px; margin: 4px 0 16px; font-size: 13px; color: var(--muted); }
+.upd-steps span { display: flex; align-items: center; gap: 7px; } .upd-steps i { font-style: normal; font-size: 11.5px; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-strong); }
+.upd-steps .now { color: var(--ink); font-weight: 600; } .upd-steps .now i { border-color: var(--accent); color: var(--accent); }
+.upd-steps .done i { background: var(--good); border-color: var(--good); color: #fff; }
+.upd-bar { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.upd-bar > span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width .3s linear; }
+.upd-bar.busy > span { width: 35%; transition: none; animation: updSlide 1.3s ease-in-out infinite alternate; }
+@keyframes updSlide { from { transform: translateX(0); } to { transform: translateX(186%); } }
+.upd-line { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 13px; color: var(--ink-2); min-height: 20px; font-variant-numeric: tabular-nums; }
 /* recurring bills, year-end summary, password fields */
 .rc-flags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
 .rc-flag { font-size: 12.5px; padding: 5px 10px; border-radius: 8px; background: var(--surface-2); color: var(--ink-2); }
@@ -3008,17 +3019,44 @@ async function showUpdateDialog() {
   if (a.value === 'page') { window.open(UPD.page, '_blank', 'noopener'); return; }
   if (a.value !== 'go') return;
   await flushSave();
-  const bg = document.createElement('div'); bg.className = 'dlg-bg';
-  bg.innerHTML = `<div class="dlg"><h3>Updating…</h3><div>Downloading version ${esc(UPD.latest)} and installing it. The app reopens by itself when it's done, usually within a minute.</div></div>`;
+  runUpdate(UPD.latest);
+}
+/* the updating screen: real download progress, then installing (Windows gives no percentage for that part), then reopening */
+async function runUpdate(target) {
+  const STEPS = ['Download', 'Install', 'Reopen'];
+  const bg = document.createElement('div'); bg.className = 'dlg-bg'; bg.id = 'updBg';
+  bg.innerHTML = `<div class="dlg upd"><h3>Updating to ${esc(target)}</h3>
+    <div class="upd-steps">${STEPS.map((x, i) => `<span data-st="${i}"><i>${i + 1}</i>${x}</span>`).join('')}</div>
+    <div class="upd-bar" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+    <div class="upd-line"><span id="updMsg" aria-live="polite"></span><b id="updPct"></b></div></div>`;
   document.body.appendChild(bg);
-  let r = null; try { r = await (await fetch('api/update', { method: 'POST', headers: { 'X-Budget-App': '1' } })).json(); } catch {}
-  if (!r?.ok) { bg.remove(); toast('The update could not be downloaded' + (r?.error ? ' (' + r.error + ')' : '') + '. Try again later, or download it from the GitHub page.'); return; }
-  const target = UPD.latest, started = Date.now();
-  const wait = async () => {   // reconnect to the new version, then reload into it
-    try { const i = await (await fetch('api/info', { cache: 'no-store' })).json(); if (i.version === target) { location.reload(); return; } } catch {}
-    if (Date.now() - started < 180000) setTimeout(wait, 2000); else { bg.querySelector('div > div').textContent = 'This is taking longer than expected. Close this window and open Your Household Budget from the desktop icon.'; }
+  const bar = bg.querySelector('.upd-bar');
+  const show = (step, msg, pct) => {   // pct null = working, amount unknown
+    bg.querySelectorAll('[data-st]').forEach((el, i) => { el.className = i < step ? 'done' : i === step ? 'now' : ''; el.querySelector('i').textContent = i < step ? '✓' : i + 1; });
+    bar.classList.toggle('busy', pct == null); bar.firstElementChild.style.width = pct == null ? '' : pct + '%';
+    if (pct == null) bar.removeAttribute('aria-valuenow'); else bar.setAttribute('aria-valuenow', pct);
+    if ($('updMsg').textContent !== msg) $('updMsg').textContent = msg; $('updPct').textContent = pct == null ? '' : pct + '%';
   };
-  setTimeout(wait, 4000);
+  const fail = (code) => { bg.remove(); toast(code === 'install-failed' ? 'Windows didn\'t start the installer. You can download it from the GitHub page instead.' : 'The update could not be downloaded' + (code && code !== 'download-failed' ? ' (' + code + ')' : '') + '. Try again later, or download it from the GitHub page.'); };
+  const pause = (ms) => new Promise(r => setTimeout(r, ms));
+  const get = (u, o = {}) => fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(o.method ? 60000 : 5000), ...o });
+  show(0, 'Starting the download…', null);
+  let r = null; try { r = await (await get('api/update', { method: 'POST', headers: { 'X-Budget-App': '1' } })).json(); } catch {}
+  if (!r?.ok) return fail(r?.error);
+  const mb = (n) => (n / 1048576).toFixed(1);
+  for (let misses = 0; ;) {
+    let p = null; try { const q = await get('api/update-progress'); if (q.status === 404) break; p = await q.json(); misses = 0; } catch { if (++misses > 2) break; }   // no answer: it has closed to install
+    if (p?.stage === 'failed') return fail(p.error);
+    if (p?.stage === 'installing') { show(0, 'Download finished', 100); await pause(500); break; }
+    if (p?.stage === 'downloading') p.total > 0 ? show(0, `${mb(p.got)} of ${mb(p.total)} MB`, Math.min(100, Math.floor(p.got / p.total * 100))) : show(0, `${mb(p.got)} MB downloaded`, null);
+    await pause(300);
+  }
+  show(1, 'Installing. This usually takes less than a minute.', null);
+  for (const t0 = Date.now(); Date.now() - t0 < 180000;) {   // reconnect to the new version, then reload into it
+    await pause(1000);
+    try { const i = await (await get('api/info')).json(); if (i.version === target) { show(2, 'Reopening Your Household Budget', 100); await pause(900); location.reload(); return; } } catch {}
+  }
+  bg.querySelector('.dlg').innerHTML = '<h3>This is taking longer than expected</h3><div>Close this window and open Your Household Budget from the desktop icon. Your budgets are safe.</div>';
 }
 
 /* tell the server a window is still open (the desktop app stops the server a little after the last window closes) */
