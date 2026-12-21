@@ -38,6 +38,8 @@ Updating the app (installing a newer setup) never touches this folder.
 - **Saving:** automatic. Changes save every minute and when the window closes; the top bar shows when it last saved.
 - **Undo:** Ctrl+Z undoes the last change, Ctrl+Y redoes it.
 - **Sandbox:** every install gets a "Sandbox" budget (marked Made-up data in the budget menu): a year of invented transactions for a typical two-income family, to explore the app without real data. **Reset Sandbox** in the banner at the top of Settings rebuilds it up to today.
+- **Moving or backing up a budget:** Settings → Data file → **Export Your Household Budget** saves the open budget as a `.yhb` file. On another computer, choose **Import a .yhb file** on the first setup screen, or **Import a budget file** in Settings (it's added as a new budget).
+- **Adding a logo:** hover any letter badge without a picture and click it to upload a picture or paste an image link. The logo is saved inside the budget, so it travels with exports.
 - **Merchant logos:** about 240 common stores and billers are matched to their websites out of the box. Any other merchant is looked up once (official site via DuckDuckGo, icon via Google); if no official site is found it keeps its letter badge. Results are remembered in `logo-lookups.json` and icons in `logos\` in the data folder.
 - **Towns you shop in** (Settings → Household): pick from the list of US towns; those names are trimmed off the end of store names in statements.
 - **Bank files recognized automatically:** Chase, Apple Card, American Express, Discover, Citi, Capital One. Others work too; you pick the columns once and they're remembered.

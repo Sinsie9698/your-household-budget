@@ -686,6 +686,17 @@ body.busy .load-wheel { visibility: visible; animation: wheel-in .15s .2s forwar
 .upd-pill { align-self: center; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 5px 12px; background: var(--accent); color: var(--accent-ink); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 .upd-pill:hover { filter: brightness(1.1); }
 .dlg .notes { max-height: 180px; overflow: auto; white-space: pre-wrap; font-size: 12.5px; color: var(--ink-2); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+/* add-a-logo */
+.mlogo[data-m]:not(:has(img)) { cursor: pointer; }
+.mlogo[data-m]:not(:has(img)):hover { outline: 2px dashed var(--accent); outline-offset: 1px; }
+.mlogo[data-m]:not(:has(img)):hover .ml-l { font-size: 0; }
+.mlogo[data-m]:not(:has(img)):hover .ml-l::after { content: '+'; font-size: 14px; font-weight: 700; color: var(--accent); }
+.logo-tip { position: fixed; z-index: 90; transform: translateY(-50%); background: var(--ink); color: var(--page); font-size: 12px; font-weight: 500; padding: 5px 9px; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity .1s; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.logo-tip.show { opacity: 1; }
+.logo-ed { display: flex; gap: 18px; align-items: center; }
+.logo-ed > div:last-child { flex: 1; min-width: 0; }
+.logo-prev .mlogo { margin: 0; }
+.logo-or { font-size: 12.5px; color: var(--muted); margin: 12px 0 6px; }
 /* towns picker */
 .town-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
 .town-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 13px; }
@@ -693,6 +704,8 @@ body.busy .load-wheel { visibility: visible; animation: wheel-in .15s .2s forwar
 .town-chip button:hover { color: var(--bad); background: var(--surface); }
 .town-add { display: flex; gap: 8px; } .town-add input { flex: 1; min-width: 0; }
 .setup .fld .help { margin-left: 6px; }
+.su-import { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin: -4px 0 18px; border: 1px dashed var(--line-strong); border-radius: 10px; background: var(--surface-2); }
+.su-import span { flex: 1; color: var(--ink-2); }
 /* ? help icons (Settings): hover or tab to them to read what a section does */
 .help { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 7px; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1; cursor: help; position: relative; vertical-align: 2px; }
 .help:hover, .help:focus { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); outline: none; }
@@ -721,7 +734,7 @@ h2 .help { vertical-align: 5px; }
 .dlg h3 { margin: 0 0 12px; font-size: 17px; }
 .dlg .url { font-size: 18px; font-weight: 700; color: var(--pen, var(--accent)); margin: 8px 0; user-select: all; }
 .dlg .foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
-.dlg input { width: 100%; box-sizing: border-box; font-size: 20px; letter-spacing: .25em; text-align: center; margin-top: 8px; }
+.dlg input[type=password] { width: 100%; box-sizing: border-box; font-size: 20px; letter-spacing: .25em; text-align: center; margin-top: 8px; }
 
 /* ---- first-run setup ---- */
 .setup-bg { position: fixed; inset: 0; background: rgba(20,18,30,.45); z-index: 90; display: grid; place-items: center; padding: 20px; }
@@ -899,13 +912,13 @@ h2 .help { vertical-align: 5px; }
     </div>
     <div class="grid g2">
       <div class="card">
-        <h3>Data file<span class="help" tabindex="0" data-tip="Where this budget is saved. It saves automatically every minute and when you close the app, and keeps a dated backup each day. Download a copy to keep somewhere else, or load a copy back in.">?</span></h3>
+        <h3>Data file<span class="help" tabindex="0" data-tip="Where this budget is saved. It saves automatically every minute and when you close the app, and keeps a dated backup each day. Export saves this budget as a .yhb file you can keep as a backup or open on another computer. Import adds a budget from a .yhb file without changing your other budgets.">?</span></h3>
         <div id="dataInfo" class="hint" style="margin-bottom:10px"></div>
         <div class="toolbar">
           <button class="btn primary" id="btnPickFolder">Choose data folder…</button>
-          <button class="btn" id="btnExportJson">Download JSON copy</button>
-          <button class="btn" id="btnImportJson">Load JSON file…</button>
-          <input type="file" id="jsonFile" accept=".json" hidden>
+          <button class="btn" id="btnExportJson">Export Your Household Budget</button>
+          <button class="btn" id="btnImportJson">Import a budget file…</button>
+          <input type="file" id="jsonFile" accept=".yhb,.json" hidden>
         </div>
       </div>
       <div class="card">
@@ -1039,7 +1052,7 @@ const STARTER_LOGOS = {"Amazon": "amazon.com", "Apple": "apple.com", "Walmart": 
 function migrate(d) {
   d.settings ??= {}; d.settings.importProfiles ??= {};
   d.monthly ??= {}; d.transactions ??= []; d.rules ??= []; d.accounts ??= []; d.balances ??= {};
-  d.balanceDates ??= {}; d.imports ??= []; d.notes ??= {}; d.merchantAliases ??= []; d.merchantLogos ??= {}; for (const [k, v] of Object.entries(STARTER_LOGOS)) if (!(k in d.merchantLogos)) d.merchantLogos[k] = v; delete d.cardGuide; delete d.settings.cards;
+  d.balanceDates ??= {}; d.imports ??= []; d.notes ??= {}; d.merchantAliases ??= []; d.merchantLogos ??= {}; d.merchantIcons ??= {}; for (const [k, v] of Object.entries(STARTER_LOGOS)) if (!(k in d.merchantLogos)) d.merchantLogos[k] = v; delete d.cardGuide; delete d.settings.cards;
   d.settings.household ??= { name: '', earners: [], towns: [] }; d.settings.profile ??= { image: 'cottage', theme: 'auto' }; d.settings.household.earners ??= []; d.settings.household.towns ??= [];
   if (!d.settings.rulesSeeded) { seedRules(d); d.settings.rulesSeeded = true; d.settings.rulesV2 = true; }
   trimOldSeedRules(d);
@@ -1489,8 +1502,9 @@ function logoHTML(name, size = 18, acct = null) {
   if (!merchantDomain(name)) queueLogoLookup(name);
   const letter = esc((String(name || '?').replace(/^[^A-Za-z0-9]+/, '')[0] || '?').toUpperCase());
   const hue = [...String(name || '')].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 10 + 1;
-  return `<span class="mlogo" style="width:${size}px;height:${size}px;--mh:var(--gd${hue})"><span class="ml-l">${letter}</span>` +
-    (d ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" data-d="${esc(d)}" src="logos/${encodeURIComponent(d)}.png" onload="logoLoad(this)" onerror="logoFail(this)">` : '') + '</span>';
+  const own = D.merchantIcons?.[name];   // a logo the user added themselves (stored in the budget)
+  return `<span class="mlogo" data-m="${esc(String(name || ''))}" style="width:${size}px;height:${size}px;--mh:var(--gd${hue})"><span class="ml-l">${letter}</span>` +
+    (own ? `<img alt="" src="${esc(own)}" onerror="this.remove()">` : d ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" data-d="${esc(d)}" src="logos/${encodeURIComponent(d)}.png" onload="logoLoad(this)" onerror="logoFail(this)">` : '') + '</span>';
 }
 
 /* pastel color per group (index into --gdN) */
@@ -2187,7 +2201,7 @@ function renderSettings() {
   $('btnPickFolder').style.display = serverMode ? 'none' : '';
   $('dataInfo').innerHTML = serverMode ? `Your Household Budget ${esc(SRV.version || '')}. Saved automatically on this computer, with a dated backup each day. ${D.transactions.length} transactions · ${D.categories.length} categories · ${D.accounts.length} accounts · ${D.rules.length} rules.`
     : connected ? `Connected to folder <b>${esc(dirHandle.name)}</b>. ${D.transactions.length} transactions · ${D.categories.length} categories · ${D.accounts.length} accounts · ${D.rules.length} rules.`
-    : fsSupported() ? 'Not connected. Choose the folder that holds budget-data.json.' : 'This browser can\'t save to a folder. Use Chrome or Edge, or use Download/Load JSON.';
+    : fsSupported() ? 'Not connected. Choose the folder that holds budget-data.json.' : 'This browser can\'t save to a folder. Use Chrome or Edge, or use Export/Import.';
   $('ruleCat').innerHTML = catOptions('', { includeUncat: false });
   $('rulesTable').innerHTML = `<thead><tr><th>Description contains</th><th>Category</th><th></th></tr></thead><tbody>` + D.rules.map((r, i) => `<tr data-i="${i}">
     <td><input class="cell" style="text-align:left" value="${esc(r.pattern)}" data-f="pattern">${r.min != null || r.max != null ? `<div class="hint" style="padding-left:6px">${r.min != null ? 'amount ≥ $' + r.min : ''}${r.min != null && r.max != null ? ' and ' : ''}${r.max != null ? 'amount < $' + r.max : ''}</div>` : ''}</td><td><select data-f="cat">${catOptions(r.categoryId, { includeUncat: false })}</select></td>
@@ -2206,6 +2220,95 @@ function renderSettings() {
     <td><input type="checkbox" data-f="archived" ${a.archived ? 'checked' : ''}></td></tr>`).join('') +
     `<tr><td colspan="4"><button class="btn small" onclick="promptNewAccount();renderSettings()">+ Add account</button></td></tr></tbody>`;
   lockSandboxSettings();
+}
+
+/* ---------------- ADD A LOGO to any icon that has no picture (hover shows a tip, click to add) ---------------- */
+const logoTip = () => $('logoTip') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'logoTip', className: 'logo-tip', textContent: 'Click to add a logo' }));
+const needsLogo = (el) => el && el.matches?.('.mlogo[data-m]') && el.dataset.m && !el.querySelector('img');
+document.addEventListener('mouseover', (e) => {
+  const el = e.target.closest?.('.mlogo'); const tip = logoTip();
+  if (!needsLogo(el)) { tip.classList.remove('show'); return; }
+  const r = el.getBoundingClientRect(); tip.style.left = (r.right + 8) + 'px'; tip.style.top = (r.top + r.height / 2) + 'px'; tip.classList.add('show');
+});
+document.addEventListener('click', (e) => {
+  const el = e.target.closest?.('.mlogo'); if (!needsLogo(el)) return;
+  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); logoTip().classList.remove('show');
+  openLogoEditor(el.dataset.m);
+}, true);
+/** shrink any picture to a 96px square PNG (kept whole, centered) so it's small enough to live in the budget */
+async function imageToIcon(blob) {
+  const url = URL.createObjectURL(blob); const img = new Image(); img.src = url;
+  try { await img.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  const S = 96, c = document.createElement('canvas'); c.width = c.height = S; const k = Math.min(S / img.width, S / img.height);
+  const w = img.width * k, h = img.height * k; c.getContext('2d').drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+  return c.toDataURL('image/png');
+}
+async function openLogoEditor(name) {
+  const bg = document.createElement('div'); bg.className = 'dlg-bg';
+  bg.innerHTML = `<div class="dlg"><h3>Add a logo for ${esc(name)}</h3>
+    <div class="logo-ed"><div class="logo-prev" id="lePrev">${logoHTML(name, 56)}</div>
+      <div><button class="btn" id="leUpload">Upload a picture…</button><input type="file" id="leFile" accept="image/*" hidden>
+      <div class="logo-or">or paste a link to an image online</div>
+      <div class="town-add"><input id="leUrl" placeholder="https://example.com/logo.png" autocomplete="off"><button class="btn small" id="leGo">Use link</button></div></div></div>
+    <div class="foot"><button class="btn" id="leCancel">Cancel</button><button class="btn primary" id="leSave" disabled>Save logo</button></div></div>`;
+  document.body.appendChild(bg);
+  let icon = null;
+  const close = () => bg.remove();
+  const show = (dataUrl) => { icon = dataUrl; $('lePrev').innerHTML = `<span class="mlogo" style="width:56px;height:56px"><img alt="" src="${dataUrl}"></span>`; $('leSave').disabled = false; };
+  bg.onclick = (e) => { if (e.target === bg) close(); };
+  $('leCancel').onclick = close;
+  $('leUpload').onclick = () => $('leFile').click();
+  $('leFile').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { show(await imageToIcon(f)); } catch { toast('That picture could not be read. Try a PNG or JPG.'); } };
+  const fromLink = async () => {
+    const u = $('leUrl').value.trim(); if (!/^https?:\/\/\S+$/i.test(u)) { toast('Paste a full link that starts with https://'); return; }
+    $('leGo').disabled = true; $('leGo').textContent = 'Loading…';
+    try {
+      // the local server fetches the picture (browsers block reading most other sites' images directly)
+      const r = await fetch('api/fetch-image?url=' + encodeURIComponent(u), { cache: 'no-store' }); if (!r.ok) throw new Error();
+      show(await imageToIcon(await r.blob()));
+    } catch { toast("Couldn't load a picture from that link. Make sure it points straight to an image."); }
+    $('leGo').disabled = false; $('leGo').textContent = 'Use link';
+  };
+  $('leGo').onclick = fromLink; $('leUrl').onkeydown = (e) => { if (e.key === 'Enter') fromLink(); };
+  $('leSave').onclick = () => { if (!icon) return; (D.merchantIcons ??= {})[name] = icon; touch(); close(); renderView(); toast('Logo saved for ' + name); };
+}
+
+/* ---------------- EXPORT / IMPORT a whole budget as a .yhb file (backup, or moving to another computer) ---------------- */
+const YHB_FORMAT = 'your-household-budget';
+function exportYHB() {
+  const name = budgetName();
+  const pack = { format: YHB_FORMAT, formatVersion: 1, appVersion: SRV.version || '', exportedAt: new Date().toISOString(), name, budget: D };
+  const safe = name.replace(/[^A-Za-z0-9 _.-]/g, '').trim() || 'Budget';
+  download(`${safe} ${todayISO()}.yhb`, JSON.stringify(pack), 'application/octet-stream');
+  toast('Exported ' + name + ' as a .yhb file (check your Downloads folder)');
+}
+function readYHB(text) {
+  let o; try { o = JSON.parse(text); } catch { o = null; }
+  const d = o && o.format === YHB_FORMAT ? o.budget : o;   // a plain budget JSON (older backups) works too
+  if (!d || !Array.isArray(d.categories) || !Array.isArray(d.transactions)) throw new Error('not-yhb');
+  return d;
+}
+/** replaceCurrent: load into the budget that's open (used by first-run setup, when it's still empty) instead of adding a new one */
+async function importYHB(file, { replaceCurrent = false } = {}) {
+  let d; try { d = migrate(readYHB(await file.text())); } catch { toast("That file isn't a Your Household Budget file (.yhb)."); return false; }
+  delete d.settings.sandbox; d.settings.setupDone = true;
+  let name = (d.settings.household?.name || '').trim() || file.name.replace(/\.(yhb|json)$/i, '').replace(/ \d{4}-\d{2}-\d{2}$/, '');
+  if (BUDGETS.some(b => !(replaceCurrent && b.id === BID) && (b.id === BID ? budgetName() : b.name) === name)) name += ' (imported)';
+  d.settings.household.name = name;
+  if (!replaceCurrent) {
+    const a = await dialog(`<h3>Import “${esc(name)}”?</h3><div>${d.transactions.length.toLocaleString()} transactions and ${d.accounts.length} accounts. It's added as a new budget; your other budgets don't change.</div>`,
+      [{ label: 'Cancel', value: null }, { label: 'Import', value: 1, primary: true }]);
+    if (!a.value) return false;
+  }
+  if (!serverMode) { D = d; touch({ reindex: true }); closeSetup(); renderAll(); toast('Imported ' + name); return true; }
+  if (!replaceCurrent) await flushSave();
+  pendingSave = false; clearTimeout(saveTimer); saveTimer = null;
+  const id = replaceCurrent ? BID : newBudgetId();
+  let ok = false;
+  try { ok = (await fetch('api/data?b=' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Budget-App': '1' }, body: JSON.stringify(d, null, 1) })).ok; } catch {}
+  if (!ok) { toast('Could not import that budget. Please try again.'); return false; }
+  try { localStorage.setItem(BID_KEY, id); localStorage.removeItem(CACHE_KEY + ':' + id); } catch {}
+  location.reload(); return true;
 }
 
 /* ---------------- SANDBOX BUDGET (made-up family to explore the app) ---------------- */
@@ -2549,7 +2652,8 @@ async function checkForUpdate(force) {
   btn.hidden = !(UPD.newer && SRV.local);
   btn.onclick = () => showUpdateDialog();
   let seen = null; try { seen = localStorage.getItem('your-household-budget-update-seen'); } catch {}
-  if (UPD.newer && SRV.local && seen !== UPD.latest) { try { localStorage.setItem('your-household-budget-update-seen', UPD.latest); } catch {} showUpdateDialog(); }
+  // (never on top of the setup wizard; it shows once the wizard closes)
+  if (UPD.newer && SRV.local && seen !== UPD.latest && !$('setupBg')) { try { localStorage.setItem('your-household-budget-update-seen', UPD.latest); } catch {} showUpdateDialog(); }
 }
 async function showUpdateDialog() {
   if (!UPD?.newer) return;
@@ -2648,6 +2752,7 @@ function drawSetup() {
   const box = $('setupBox'); const s = W.step; const kinds = (v) => KIND_ORDER.map(k => `<option ${k === v ? 'selected' : ''}>${k}</option>`).join('');
   let h = `<div class="steps">${[0, 1, 2, 3, 4].map(i => `<span class="${i <= s ? 'on' : ''}"></span>`).join('')}</div>`;
   if (s === 0) h += `<h2>Welcome to Your Household Budget</h2>
+    <div class="su-import"><span>Moving from another computer, or restoring a backup?</span><button class="btn small" id="suImportBtn">Import a .yhb file…</button><input type="file" id="suImportFile" accept=".yhb,.json" hidden></div>
     <label class="fld">Budget name<input id="suName" value="${esc(W.name)}" placeholder="e.g. The Smiths"></label>
     <div class="fld">Towns you shop in (optional)<span class="help" tabindex="0" data-tip="Pick the towns where you usually shop. Bank statements often put the town on the end of a purchase (like KROGER SPRINGFIELD IL), so the app removes these town names to show tidy store names (Kroger). Only affects how names are shown.">?</span></div><div id="suTowns"></div>`;
   if (s === 1) h += `<h2>Who brings home a paycheck?</h2>
@@ -2670,6 +2775,10 @@ function drawSetup() {
   h += `<div class="foot">${s > 0 ? '<button class="btn" id="suBack">Back</button>' : '<button class="btn ghost" id="suSkip">Skip setup</button>'}<span class="spacer"></span>` +
     (s < 4 ? '<button class="btn primary" id="suNext">Next</button>' : '<button class="btn" id="suDone">Finish</button><button class="btn primary" id="suImport">Go to Import</button>') + '</div>';
   box.innerHTML = h;
+  if ($('suImportBtn')) { $('suImportBtn').onclick = () => $('suImportFile').click();
+    $('suImportFile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      // a brand-new empty budget is replaced by the file; otherwise the file is added as another budget
+      await importYHB(f, { replaceCurrent: !D.transactions.length && !D.settings.setupDone }); }; }
   if ($('suTowns')) townPicker($('suTowns'), W.towns, (L) => { W.name = $('suName').value.trim(); W.towns = L; drawSetup(); });
   const go = (d) => { readSetup(); W.step += d; drawSetup(); };
   if ($('suNext')) $('suNext').onclick = () => go(1);
@@ -2697,7 +2806,7 @@ function finishSetup(toImport) {
   if (toImport) switchView('import');
   toast('All set. Your budget is ready.');
 }
-function closeSetup() { $('setupBg')?.remove(); W = null; renderBrand(); }
+function closeSetup() { $('setupBg')?.remove(); W = null; renderBrand(); if (UPD?.newer) setTimeout(() => checkForUpdate(), 800); }
 
 /* ---- Settings: household card ---- */
 function renderHousehold() {
@@ -2832,9 +2941,9 @@ function wire() {
   $('btnAddAcct').onclick = () => { if (promptNewAccount()) renderNW(); };
   // settings
   $('btnPickFolder').onclick = () => fsSupported() ? connectFolder(true) : toast('Folder saving needs Chrome or Edge');
-  $('btnExportJson').onclick = () => download(`budget-data-${todayISO()}.json`, JSON.stringify(D, null, 1));
+  $('btnExportJson').onclick = exportYHB;
   $('btnImportJson').onclick = () => $('jsonFile').click();
-  $('jsonFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d.categories) throw new Error('not a budget file'); if (!confirm('Replace ALL current data with this file?')) return; D = migrate(d); touch({ reindex: true }); renderAll(); toast('Loaded'); } catch (err) { alert('Could not load: ' + err.message); } e.target.value = ''; };
+  $('jsonFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await importYHB(f); };
   $('btnAddRule').onclick = () => { const p = $('ruleText').value.trim(); if (!p) return; D.rules.unshift({ id: uid('r'), pattern: p, categoryId: $('ruleCat').value }); $('ruleText').value = ''; touch(); renderSettings(); };
   $('rulesTable').addEventListener('change', e => { const tr = e.target.closest('tr[data-i]'); if (!tr) return; const r = D.rules[+tr.dataset.i]; if (e.target.dataset.f === 'pattern') r.pattern = e.target.value.trim(); else r.categoryId = e.target.value; touch(); });
   $('rulesTable').addEventListener('click', e => { const b = e.target.closest('button[data-act]'); if (!b) return; const i = +b.closest('tr').dataset.i; if (b.dataset.act === 'del') D.rules.splice(i, 1); else if (i > 0) [D.rules[i - 1], D.rules[i]] = [D.rules[i], D.rules[i - 1]]; touch(); renderSettings(); });

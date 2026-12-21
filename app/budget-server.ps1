@@ -271,6 +271,21 @@ while ($listener.IsListening) {
         catch { SendText $res 200 '{"ok":false,"error":"declined"}' }
       }
     }
+    elseif ($path -eq '/api/fetch-image') {
+      # picture from a link the user pasted (for a merchant logo); images only, up to 3 MB
+      $u = [string]$req.QueryString['url']
+      if ($u -notmatch '^https?://[^\s/]+') { SendText $res 400 '{"error":"bad link"}' }
+      else {
+        try {
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 10 -MaximumRedirection 3 -UserAgent 'Mozilla/5.0 YourHouseholdBudget' -Uri $u
+          $type = [string]$r.Headers['Content-Type']
+          $bytes = $r.RawContentStream.ToArray()
+          if ($type -notmatch '^image/' -or $bytes.Length -gt 3MB -or $bytes.Length -lt 50) { SendText $res 415 '{"error":"not an image"}' }
+          else { Send $res 200 $bytes $type }
+        } catch { SendText $res 502 '{"error":"could not download"}' }
+      }
+    }
     elseif ($path -eq '/api/budgets') { SendText $res 200 (J @{ budgets = @(BudgetList) }) }
     elseif ($path -eq '/api/lan' -and $req.HttpMethod -eq 'POST') {
       if (-not (IsLocal $req)) { SendText $res 403 '{"error":"only on the budget computer"}' }
