@@ -551,8 +551,8 @@ table.rt-t td .gdot { margin-right: 8px; }
 .rv-always { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 12px; }
 .dlg .foot .spacer { flex: 1; }
 .view.is-empty > :not(.toolbar):not(.empty-box):not(#dashStart) { display: none !important; }
-.empty-box { display: flex; gap: 16px; align-items: flex-start; padding: 22px 24px; margin-bottom: 16px; }
-.empty-box h3 { margin: 0 0 4px; } .empty-ic { font-size: 26px; line-height: 1; color: var(--accent); width: 34px; text-align: center; }
+.empty-box { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; padding: 20px 24px; margin-bottom: 16px; }
+.empty-box h3 { margin: 0; } .empty-box .btn { display: inline-flex; align-items: center; gap: 7px; }
 .rs-list { display: flex; flex-direction: column; max-height: 50vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
 .rs-row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); } .rs-row:first-child { border-top: 0; } .rs-row > span:first-child { flex: 1; }
 .dlg:has(.rs-list) { width: min(520px, 100%); }
@@ -568,7 +568,7 @@ td.proj, table.grid-t td.proj { color: var(--muted); font-style: italic; backgro
 th.proj-h { color: var(--muted); }
 .fc-banner { padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; color: var(--ink-2); border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .fc-banner b { color: var(--ink); }
-.fc-yrs { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--ink-2); } .fc-yrs input[type=range] { width: 200px; padding: 0; accent-color: var(--accent); } .fc-yrs input[type=number] { width: 66px; } .fc-yrs b { min-width: 150px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fc-yrs { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--ink-2); } .fc-yrs input[type=range] { width: 200px; padding: 0; accent-color: var(--accent); } .fc-yrs input[type=number] { width: 66px; } #fcSavR { width: 78px !important; } #view-forecast.is-empty .fc-yrs { display: none; } .fc-yrs b { min-width: 150px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .fc-yr { cursor: pointer; } .rail-btns { display: contents; } .rail-btns > .icon-btn { flex-shrink: 0; } .fc-mo td:first-child { padding-left: 30px; }
 .fc-assume-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
 .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; margin-top: 10px; }
@@ -1057,7 +1057,7 @@ html[data-look="new"] {
   /* ---------- insights, forecast, import, settings ---------- */
   .rc-flag { border-radius: 10px; padding: 8px 13px; font-size: 13.5px; } .rc-up { background: var(--surface-2); border-radius: 14px; padding: 16px 18px; } .rc-up .prof-lbl { font-family: var(--head); font-size: 16px; }
   .drop { padding: 54px 28px !important; border: 2.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line-strong)) !important; font-size: 15px; } .drop > div:first-child { font-family: var(--head); font-size: 24px !important; color: var(--ink); } .drop:hover, .drop.over { background: var(--accent-soft) !important; border-color: var(--accent) !important; }
-  .empty-box { padding: 34px 36px !important; gap: 22px; } .empty-box h3 { font-size: 24px !important; } .empty-ic { font-size: 38px; width: 48px; }
+  .empty-box { padding: 28px 30px !important; gap: 14px 26px; } .empty-box h3 { font-size: 24px !important; }
   .prof-lbl { font-weight: 600; margin-top: 18px; }
   .home-pick button { width: 62px; height: 62px; border-radius: 17px; border-width: 3px; } .home-pick button.sel, .theme-pick button.sel { border-color: var(--accent); }
   .theme-pick { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; } .theme-pick button { border-radius: 14px; padding: 10px; font-size: 13.5px; } .theme-pick .sw { height: 30px; border-radius: 8px; }
@@ -1189,6 +1189,7 @@ html[data-look="new"] {
 .look-card h3 { margin: 0 !important; } .look-card .lk-t { flex: 1; } .look-card .switch { transform: scale(1.15); }
 .look-prev { width: 104px; height: 66px; border-radius: 9px; background: #0c1430; display: flex; overflow: hidden; flex: none; } .look-prev > i { width: 17px; background: #24356f; }
 .look-prev > div { flex: 1; padding: 9px; display: flex; flex-direction: column; gap: 6px; } .look-prev b { height: 7px; width: 60%; border-radius: 3px; background: #eef3ff; } .look-prev span { height: 20px; display: flex; gap: 2px; border-radius: 5px; overflow: hidden; } .look-prev span i { background: #8facff; flex: 4; } .look-prev span i:nth-child(2) { background: #ff9277; flex: 3; } .look-prev span i:nth-child(3) { background: #6cc8ee; flex: 2; } .look-prev span i:nth-child(4) { background: #ffd35c; flex: 3; } .look-prev u { height: 6px; background: #26335f; border-radius: 3px; }
+.look-offer { text-align: center; } .look-offer .look-prev { width: 230px; height: 146px; margin: 4px auto 18px; border-radius: 14px; } .look-offer .look-prev > i { width: 38px; } .look-offer .look-prev > div { padding: 20px; gap: 14px; } .look-offer .look-prev b { height: 13px; } .look-offer .look-prev span { height: 42px; gap: 3px; } .look-offer .look-prev u { height: 11px; } .look-offer h3 { margin: 0; }
 /*NL-END*/
 </style>
 <script>try { if (localStorage.getItem('your-household-budget-look') === 'new') { document.documentElement.dataset.look = 'new'; const t = localStorage.getItem('your-household-budget-look-theme') || 'dark'; if (t !== 'auto') document.documentElement.dataset.theme = t; } } catch {}</script></head><body>
@@ -1676,7 +1677,7 @@ async function tryServer() {
       if (keepLocal) await saveToServer(); else writeCache(false);
     } else { reindex(); ver++; await saveToServer(); }
     hideBanner(); lastSavedAt = D.savedAt ? new Date(D.savedAt) : null; setStatus('ok', savedLabel());
-    startServerPolling(); startHeartbeat(); setTimeout(() => checkForUpdate(), 1500); setInterval(() => checkForUpdate(), 6 * 3600 * 1000);
+    startServerPolling(); startHeartbeat(); setTimeout(() => checkForUpdate().then(offerLook), 1500); setInterval(() => checkForUpdate(), 6 * 3600 * 1000);
     return true;
   } catch { return false; }
 }
@@ -3078,7 +3079,7 @@ const newLook = () => document.documentElement.dataset.look === 'new';
 function chartFont() { if (window.Chart) Chart.defaults.font.family = newLook() ? '"Figtree", system-ui, sans-serif' : '"Schibsted Grotesk", system-ui, sans-serif'; }
 function setLook(on) {
   if (on) document.documentElement.dataset.look = 'new'; else { delete document.documentElement.dataset.look; if (D) clearNewViews(); }
-  try { on ? localStorage.setItem(LOOK_KEY, 'new') : localStorage.removeItem(LOOK_KEY); } catch {}
+  try { on ? localStorage.setItem(LOOK_KEY, 'new') : localStorage.removeItem(LOOK_KEY); localStorage.setItem(LOOK_KEY + '-asked', '1'); } catch {}
   chartFont(); if (D) applyTheme();
   $('whoWrap')?.classList.remove('open'); renderBrandMenu();
 }
@@ -3095,12 +3096,22 @@ function brandClick(e) {
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && newLook() && $('whoWrap')?.classList.contains('open')) { $('whoWrap').classList.remove('open'); renderBrandMenu(); $('brandBtn').focus(); } });
 document.addEventListener('click', () => { if (newLook()) setTimeout(renderBrandMenu, 0); });
+const LOOK_PREV = '<div class="look-prev" aria-hidden="true"><i></i><div><b></b><span><i></i><i></i><i></i><i></i></span><u></u></div></div>';
+async function switchLook(on) { setLook(on); try { await document.fonts.ready; } catch {} renderAll(); }
+/* once per computer, for people already using the classic look: say the new one is there (never over the setup wizard or another message; then it waits for the next start) */
+async function offerLook() {
+  let asked = '1'; try { asked = localStorage.getItem(LOOK_KEY + '-asked'); } catch {}
+  if (newLook() || asked || !SRV.local || $('setupBg') || document.querySelector('.dlg-bg') || !(D.settings.setupDone || D.transactions.length)) return;
+  try { localStorage.setItem(LOOK_KEY + '-asked', '1'); } catch {}
+  const a = await dialog(`<div class="look-offer">${LOOK_PREV}<h3>There's a new look</h3></div>`, [{ label: 'Not now', value: null }, { label: 'Try the new look', value: 1, primary: true }]);
+  if (a.value) { await switchLook(true); toast('New look is on. Switch back any time in Settings.'); } else toast('You can turn it on any time in Settings.');
+}
 function renderLookCard() {
   const box = $('lookCard'); if (!box) return;
-  box.innerHTML = `<div class="look-prev" aria-hidden="true"><i></i><div><b></b><span><i></i><i></i><i></i><i></i></span><u></u></div></div>
+  box.innerHTML = `${LOOK_PREV}
     <div class="lk-t"><h3 id="lookLbl">Try the new look</h3></div>
     <label class="switch"><input type="checkbox" id="lookOn" aria-labelledby="lookLbl" ${newLook() ? 'checked' : ''}><span></span></label>`;
-  $('lookOn').onchange = async (e) => { setLook(e.target.checked); try { await document.fonts.ready; } catch {} renderAll(); $('lookOn')?.focus(); toast(newLook() ? 'New look is on' : 'Back to the classic look'); };
+  $('lookOn').onchange = async (e) => { await switchLook(e.target.checked); $('lookOn')?.focus(); toast(newLook() ? 'New look is on' : 'Back to the classic look'); };
 }
 /* charts pick up the new look's thicker, rounder shapes here so each chart's own code stays the same */
 function lookChart(cfg) {
@@ -3350,13 +3361,14 @@ function openReview() {
 }
 
 /* Empty states: a short explanation and one button instead of empty charts and tables */
-const EMPTY = {
-  dash: { hide: true, when: () => !D.transactions.length, title: 'Your dashboard fills in once you import a statement', text: 'Import a CSV from your bank or card website and this page shows income vs. spending, what needs attention and how your targets are going.', btn: 'Import a statement', go: () => switchView('import') },
-  insights: { hide: true, when: () => !D.transactions.length, title: 'Insights need a few months of transactions', text: 'Once you\'ve imported statements, this page shows where you go most, what each visit costs, and suggested monthly targets.', btn: 'Import a statement', go: () => switchView('import') },
-  grid: { when: () => !D.transactions.length && !Object.keys(D.monthly || {}).length, title: 'No transactions yet', text: 'Each category\'s spending shows here month by month once you import a statement. You can already set monthly targets by clicking the Target column.', btn: 'Import a statement', go: () => switchView('import') },
+const EMPTY = {   // a title and a button, no explanations
+  dash: { hide: true, when: () => !D.transactions.length, title: 'No transactions yet', btn: 'Import a statement', go: () => switchView('import') },
+  insights: { hide: true, when: () => !D.transactions.length, title: 'No transactions yet', btn: 'Import a statement', go: () => switchView('import') },
+  grid: { when: () => !D.transactions.length && !Object.keys(D.monthly || {}).length, title: 'No transactions yet', btn: 'Import a statement', go: () => switchView('import') },
   nw: { when: () => !D.accounts.some(a => !a.archived) || !Object.keys(D.balances || {}).length, title: () => D.accounts.some(a => !a.archived) ? 'No balances yet' : 'No accounts yet',
-    text: () => D.accounts.some(a => !a.archived) ? 'Type each account\'s balance under this month. Do it once a month to see your net worth grow.' : 'Add your checking, savings, credit cards and loans, then enter their balances once a month.', btn: () => D.accounts.some(a => !a.archived) ? null : 'Add an account', go: async () => { if (await promptNewAccount()) renderNW(); } },
-  forecast: { hide: true, when: () => !D.transactions.length && !HH().earners.length, title: 'Nothing to project yet', text: 'Add who gets paid in Settings → Household, or import a few months of statements, and the Forecast projects income, spending and savings ahead.', btn: 'Open Settings', go: () => switchView('settings') },
+    btn: () => D.accounts.some(a => !a.archived) ? 'Enter balances' : 'Add an account',
+    go: async () => { if (D.accounts.some(a => !a.archived)) { const el = $('nwTable').querySelector(`input[data-m="${todayKey()}"]`) || $('nwTable').querySelector('input[data-a]'); el?.scrollIntoView({ block: 'center', inline: 'center' }); el?.focus(); } else if (await promptNewAccount()) renderNW(); } },
+  forecast: { hide: true, when: () => !D.transactions.length && !HH().earners.length, title: 'Nothing to project yet', btn: 'Add who gets paid', go: () => { setTab = 'home'; switchView('settings'); if (!newLook()) setTimeout(() => $('hhBody')?.closest('.card').scrollIntoView({ block: 'start' }), 60); } },
 };
 function applyEmptyState(v) {
   const sec = $('view-' + v); if (!sec) return false; const E = EMPTY[v];
@@ -3365,7 +3377,7 @@ function applyEmptyState(v) {
   if (!on) { box?.remove(); return false; }
   if (!box) { box = document.createElement('div'); box.className = 'empty-box card'; const tb = sec.querySelector(':scope > .toolbar'); (v === 'dash' ? $('dashStart') : tb).after(box); }
   const val = (x) => typeof x === 'function' ? x() : x; const btn = val(E.btn);
-  box.innerHTML = `<div class="empty-ic">${v === 'nw' ? '◔' : v === 'forecast' ? '↗' : v === 'grid' ? '▦' : '✦'}</div><div><h3>${esc(val(E.title))}</h3><div class="hint">${esc(val(E.text))}</div>${btn ? `<button class="btn primary small" style="margin-top:12px">${esc(btn)}</button>` : ''}</div>`;
+  box.innerHTML = `<h3>${esc(val(E.title))}</h3><button class="btn primary">${esc(btn)}${newLook() ? ARROW : ''}</button>`;
   box.querySelector('button')?.addEventListener('click', E.go);
   return on && !!E.hide;
 }
