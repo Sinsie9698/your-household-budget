@@ -1057,6 +1057,7 @@ html[data-look="new"] {
   /* ---------- insights, forecast, import, settings ---------- */
   .rc-flag { border-radius: 10px; padding: 8px 13px; font-size: 13.5px; } .rc-up { background: var(--surface-2); border-radius: 14px; padding: 16px 18px; } .rc-up .prof-lbl { font-family: var(--head); font-size: 16px; }
   .drop { padding: 54px 28px !important; border: 2.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line-strong)) !important; font-size: 15px; } .drop > div:first-child { font-family: var(--head); font-size: 24px !important; color: var(--ink); } .drop:hover, .drop.over { background: var(--accent-soft) !important; border-color: var(--accent) !important; }
+  #view-dash.is-empty > .toolbar > :not(h2) { display: none; }
   .empty-box { padding: 28px 30px !important; gap: 14px 26px; } .empty-box h3 { font-size: 24px !important; }
   .prof-lbl { font-weight: 600; margin-top: 18px; }
   .home-pick button { width: 62px; height: 62px; border-radius: 17px; border-width: 3px; } .home-pick button.sel, .theme-pick button.sel { border-color: var(--accent); }
@@ -1661,7 +1662,11 @@ async function tryServer() {
     const ping = await fetch('api/ping', { cache: 'no-store' });
     if (ping.status === 401) { location.href = './'; return true; }
     if (!ping.ok || !(await ping.json()).ok) return false;
-    await loadServerInfo(); await ensureSandbox(); pickBudget();
+    const known = await loadServerInfo();
+    // a brand-new install (no budgets on this computer, never opened here) starts in the new look; everyone else keeps theirs and gets offerLook once
+    let first = false; try { first = known && !SRV.sandbox && !BUDGETS.length && !localStorage.getItem(BID_KEY) && !localStorage.getItem(LOOK_KEY + '-asked'); } catch {}
+    if (first && !newLook()) setLook(true);
+    await ensureSandbox(); pickBudget();
     const r = await fetchServerData();
     if (r.status !== 200 && r.status !== 404) return false;
     serverMode = true; connected = true;
@@ -3217,7 +3222,8 @@ const newBudgetId = () => 'b-' + Date.now().toString(36) + Math.random().toStrin
 async function loadServerInfo() {
   try { const r = await fetch('api/info', { cache: 'no-store' }); if (r.ok) SRV = await r.json(); } catch {}
   if (SRV.version) document.title = 'Your Household Budget ' + SRV.version;   // version shows in the window's title bar
-  try { const r = await fetch('api/budgets', { cache: 'no-store' }); if (r.ok) BUDGETS = (await r.json()).budgets || []; } catch {}
+  try { const r = await fetch('api/budgets', { cache: 'no-store' }); if (r.ok) BUDGETS = (await r.json()).budgets || []; else return false; } catch { return false; }
+  return !!SRV.version;   // true only when the server answered both
 }
 function pickBudget() {
   let id = null; try { id = localStorage.getItem(BID_KEY); } catch {}
