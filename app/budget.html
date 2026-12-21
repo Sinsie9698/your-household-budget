@@ -495,6 +495,24 @@ table.rt-t tr.rt-off td { opacity: .45; } table.rt-t tr.rt-off td:last-child { o
 table.rt-t td .gdot { margin-right: 8px; }
 .rt-cell { color: var(--accent); font-weight: 600; } .rt-cell::before { content: '✦ '; font-size: 10px; }
 .rt-tb { gap: 8px; }
+/* recurring bills, year-end summary, password fields */
+.rc-flags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.rc-flag { font-size: 12.5px; padding: 5px 10px; border-radius: 8px; background: var(--surface-2); color: var(--ink-2); }
+.rc-flag.new { background: var(--accent-soft); } .rc-flag.up { background: var(--bad-bg); } .rc-flag.down { background: var(--good-bg); } .rc-flag.miss { background: var(--warn-bg); }
+.rc-grid { display: grid; grid-template-columns: minmax(240px, 300px) 1fr; gap: 20px; align-items: start; }
+.rc-up-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; } .rc-up-row:first-of-type { border-top: 0; }
+.rc-date { width: 54px; color: var(--muted); font-size: 12px; } .rc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1000px) { .rc-grid { grid-template-columns: 1fr; } }
+#recCard tr[data-mer] { cursor: pointer; }
+.ye-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.dlg input.dlg-pass { width: 100%; box-sizing: border-box; }
+.bad-msg { color: var(--bad); font-size: 13px; margin-bottom: 8px; font-weight: 600; }
+.mobile-only { display: none; }
+.ph-bal { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; } .ph-bal:first-of-type { border-top: 0; }
+.ph-bal .ph-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ph-bal .ph-v { font-variant-numeric: tabular-nums; font-weight: 600; }
+.ph-bal.debt .ph-v { color: var(--bad); }
+.ph-nw { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } .ph-nw b { font-size: 22px; }
+
 /* getting started, targets, review, empty states, restore */
 .gs { margin-bottom: 16px; }
 .gs-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -777,7 +795,7 @@ h2 .help { vertical-align: 5px; }
 .dlg-fld { display: flex; flex-direction: column; gap: 6px; font-size: 13px; margin-top: 4px; } .dlg-fld input, .dlg-fld select { width: 100%; box-sizing: border-box; }
 .dlg .url { font-size: 18px; font-weight: 700; color: var(--pen, var(--accent)); margin: 8px 0; user-select: all; }
 .dlg .foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
-.dlg input[type=password] { width: 100%; box-sizing: border-box; font-size: 20px; letter-spacing: .25em; text-align: center; margin-top: 8px; }
+.dlg input[type=password]:not(.dlg-pass) { width: 100%; box-sizing: border-box; font-size: 20px; letter-spacing: .25em; text-align: center; margin-top: 8px; }
 
 /* ---- first-run setup ---- */
 .setup-bg { position: fixed; inset: 0; background: rgba(20,18,30,.45); z-index: 90; display: grid; place-items: center; padding: 20px; }
@@ -808,6 +826,30 @@ h2 .help { vertical-align: 5px; }
 .hh-t th:nth-child(4) { width: 20%; } .hh-t th:nth-child(5) { width: auto; } .hh-t th:nth-child(6) { width: 34px; }
 .hh-t th { white-space: normal; }
 .hh-t select, .hh-t input[type=date] { font-size: 12.5px; padding-left: 4px; padding-right: 2px; }
+/* ---------- phone layout (also used when the app is opened from a phone over local hosting) ---------- */
+@media (max-width: 700px) {
+  main { padding: 12px !important; }
+  .top-row { flex-wrap: wrap !important; padding: 8px 12px !important; row-gap: 8px !important; gap: 8px !important; height: auto !important; }
+  .top-row .brand { order: 1; } .top-row .spacer { order: 2; flex: 1; } .top-row .status { order: 3; } .top-row #btnCog { order: 4; } .top-row #whoWrap { order: 5; }
+  .top-row #btnLan, .top-row #btnUpdate { order: 3; }
+  .top-row nav.tabs { order: 10; width: 100%; overflow-x: auto; flex-wrap: nowrap !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .top-row nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs button { flex: none; padding: 8px 10px !important; height: 38px !important; }
+  #whoWrap .who-btn { max-width: 150px; } .brand-t { max-width: 120px !important; } #saveText { display: none; }
+  .toolbar { flex-wrap: wrap; gap: 8px; } .toolbar h2 { width: 100%; font-size: 22px; }
+  .grid.g4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .grid.g2, .grid.g3 { grid-template-columns: 1fr !important; }
+  .card { padding: 14px !important; } .tile .value { font-size: 22px !important; }
+  .mobile-only { display: block; }
+  #view-dash.active { display: flex; flex-direction: column; }
+  #view-dash > * { order: 5; } #view-dash > .toolbar { order: 0; } #view-dash > #dashStart { order: 1; } #view-dash > #dashTiles { order: 2; } #view-dash > .empty-box { order: 2; } #view-dash > #phBalances { order: 3; margin-top: 12px; } #view-dash > #tgtCard { order: 4; margin-top: 12px !important; }
+  html, body { overflow-x: hidden; }
+  .tgt-grid { grid-template-columns: 1fr; }
+  .gs-steps { grid-template-columns: 1fr; } .gs-head { flex-wrap: wrap; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .dlg { padding: 18px !important; } .drawer { width: 100vw !important; }
+  .chart-box { height: 220px !important; }
+}
 </style></head><body>
 <header class="top">
   <div class="top-row">
@@ -853,6 +895,7 @@ h2 .help { vertical-align: 5px; }
         <div class="attn" id="attn"></div>
       </div>
     </div>
+    <div class="card mobile-only" id="phBalances"></div>
     <div class="card" id="tgtCard" style="margin-top:16px">
       <div class="tgt-head"><h3 style="margin:0">Targets<span class="help" tabindex="0" data-tip="How each category's spending compares with the monthly target you set in Budget, for the month picked at the top. Green is on track, yellow is close (85% or more), red is over.">?</span></h3><span class="tgt-sum" id="tgtSum"></span></div>
       <div id="tgtBody"></div>
@@ -956,7 +999,7 @@ h2 .help { vertical-align: 5px; }
   </section>
 
   <section class="view" id="view-insights">
-    <div class="toolbar"><h2>Insights</h2><span class="hint">How often you go where, what it costs each time, and patterns worth knowing</span></div>
+    <div class="toolbar"><h2>Insights<span class="help" tabindex="0" data-tip="How often you go where, what each visit costs, recurring bills and subscriptions, a year-end summary for taxes, and other patterns worth knowing.">?</span></h2></div>
     <div id="insBody"></div>
   </section>
 
@@ -1656,7 +1699,7 @@ function renderDash() {
     options: baseChartOpts(p) });
 
   renderTrend();
-  renderAttention(m); renderGettingStarted(); renderTargetProgress(m);
+  renderAttention(m); renderGettingStarted(); renderTargetProgress(m); renderPhoneBalances();
 }
 /* Category history: by month, up to 5 lines, one color each */
 const TREND_MAX = 5;
@@ -2381,12 +2424,43 @@ async function openLogoEditor(name) {
 
 /* ---------------- EXPORT / IMPORT a whole budget as a .yhb file (backup, or moving to another computer) ---------------- */
 const YHB_FORMAT = 'your-household-budget';
-function exportYHB() {
+/* .yhb files can be password-protected: AES-256-GCM with a key from the password (PBKDF2-SHA256, 600,000 rounds).
+   Without the password the file can't be read; there is no way to recover a forgotten one. */
+const YHB_ITER = 600000;
+const bytesToB64 = (u8) => { let s2 = ''; for (let i = 0; i < u8.length; i += 0x8000) s2 += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s2); };
+const b64ToBytes = (b) => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+async function yhbKey(pw, salt, iterations) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptYHB(json, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await yhbKey(pw, salt, YHB_ITER), new TextEncoder().encode(json));
+  return { format: YHB_FORMAT, formatVersion: 2, encrypted: true, appVersion: SRV.version || '', exportedAt: new Date().toISOString(),
+    kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: YHB_ITER, salt: bytesToB64(salt) }, cipher: { name: 'AES-GCM', iv: bytesToB64(iv) }, data: bytesToB64(new Uint8Array(ct)) };
+}
+async function decryptYHB(o, pw) {
+  const key = await yhbKey(pw, b64ToBytes(o.kdf.salt), o.kdf.iterations || YHB_ITER);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(o.cipher.iv) }, key, b64ToBytes(o.data));   // throws on a wrong password
+  return new TextDecoder().decode(pt);
+}
+const canEncrypt = () => !!(window.crypto?.subtle && window.isSecureContext);
+async function exportYHB() {
   const name = budgetName();
-  const pack = { format: YHB_FORMAT, formatVersion: 1, appVersion: SRV.version || '', exportedAt: new Date().toISOString(), name, budget: D };
+  let pw = '', pw2 = '';
+  const a = await dialog(`<h3>Export Your Household Budget</h3><div>Saves “${esc(name)}” as a .yhb file you can keep as a backup or open on another computer.</div>
+    ${canEncrypt() ? `<label class="dlg-fld" style="margin-top:14px">Password (optional)<input type="password" class="dlg-pass" id="exPw" autocomplete="new-password" placeholder="Leave blank for no password"></label>
+    <label class="dlg-fld" style="margin-top:8px">Type it again<input type="password" class="dlg-pass" id="exPw2" autocomplete="new-password"></label>
+    <div class="hint" style="margin-top:8px">With a password, the file can't be opened without it, even by this app. Write it down: a forgotten password can't be recovered.</div>`
+      : '<div class="hint" style="margin-top:10px">Password protection is only available on the computer the budget is saved on.</div>'}`,
+    [{ label: 'Cancel', value: null }, { label: 'Export', value: 1, primary: true }], { onClose: (bg) => { pw = bg.querySelector('#exPw')?.value || ''; pw2 = bg.querySelector('#exPw2')?.value || ''; } });
+  if (!a.value) return;
+  if (pw !== pw2) { toast('The two passwords don\'t match. Nothing was exported.'); return; }
+  let pack = { format: YHB_FORMAT, formatVersion: 1, appVersion: SRV.version || '', exportedAt: new Date().toISOString(), name, budget: D };
+  if (pw) { toast('Encrypting…'); pack = await encryptYHB(JSON.stringify(pack), pw); }
   const safe = name.replace(/[^A-Za-z0-9 _.-]/g, '').trim() || 'Budget';
   download(`${safe} ${todayISO()}.yhb`, JSON.stringify(pack), 'application/octet-stream');
-  toast('Exported ' + name + ' as a .yhb file (check your Downloads folder)');
+  toast(`Exported ${name}${pw ? ' with a password' : ''} (check your Downloads folder)`);
 }
 function readYHB(text) {
   let o; try { o = JSON.parse(text); } catch { o = null; }
@@ -2394,9 +2468,23 @@ function readYHB(text) {
   if (!d || !Array.isArray(d.categories) || !Array.isArray(d.transactions)) throw new Error('not-yhb');
   return d;
 }
+/** file text → budget data; asks for the password when the file is protected. null = cancelled */
+async function openYHBText(text) {
+  let o; try { o = JSON.parse(text); } catch { o = null; }
+  if (!(o && o.format === YHB_FORMAT && o.encrypted)) return readYHB(text);
+  if (!canEncrypt()) { toast('Password-protected files can only be opened on the computer the budget is saved on.'); return null; }
+  let msg = '';
+  for (;;) {
+    let pw = '';
+    const a = await dialog(`<h3>This file has a password</h3>${msg ? `<div class="bad-msg">${msg}</div>` : ''}<label class="dlg-fld">Password<input type="password" class="dlg-pass" id="imPw" autocomplete="off"></label>`,
+      [{ label: 'Cancel', value: null }, { label: 'Open', value: 1, primary: true }], { onClose: (bg) => { pw = bg.querySelector('#imPw')?.value || ''; } });
+    if (!a.value) return null;
+    try { return readYHB(await decryptYHB(o, pw)); } catch { msg = 'That password isn\'t right. Try again.'; }
+  }
+}
 /** replaceCurrent: load into the budget that's open (used by first-run setup, when it's still empty) instead of adding a new one */
 async function importYHB(file, { replaceCurrent = false } = {}) {
-  let d; try { d = migrate(readYHB(await file.text())); } catch { toast("That file isn't a Your Household Budget file (.yhb)."); return false; }
+  let d; try { const raw = await openYHBText(await file.text()); if (!raw) return false; d = migrate(raw); } catch { toast("That file isn't a Your Household Budget file (.yhb)."); return false; }
   delete d.settings.sandbox; d.settings.setupDone = true;
   let name = (d.settings.household?.name || '').trim() || file.name.replace(/\.(yhb|json)$/i, '').replace(/ \d{4}-\d{2}-\d{2}$/, '');
   if (BUDGETS.some(b => !(replaceCurrent && b.id === BID) && (b.id === BID ? budgetName() : b.name) === name)) name += ' (imported)';
@@ -2736,6 +2824,18 @@ function renderGettingStarted() {
   $('gsHide').onclick = () => { D.settings.gsHidden = true; touch(); renderGettingStarted(); toast('Checklist hidden'); };
 }
 
+/* phone Dashboard: latest balance of each account and net worth (the full Net Worth table is too wide for a phone) */
+function renderPhoneBalances() {
+  const box = $('phBalances'); if (!box) return;
+  const nm = nwMonths(); const lm = nm[nm.length - 1];
+  const latest = (aid) => { for (let i = nm.length - 1; i >= 0; i--) { const v = D.balances[nm[i]]?.[aid]; if (v != null) return v; } return null; };
+  const accts = D.accounts.filter(a => !a.archived && latest(a.id) != null);
+  if (!lm || !accts.length) { box.innerHTML = `<h3>Balances</h3><div class="hint">No balances yet. Enter them on Net Worth.</div>`; return; }
+  const n = nwAt(lm);
+  box.innerHTML = `<div class="ph-nw"><h3 style="margin:0">Balances</h3><span>Net worth <b>${fmt0(n.net)}</b></span></div>` +
+    accts.map(a => `<div class="ph-bal ${a.type === 'liability' ? 'debt' : ''}">${acctLogoHTML(a.id, 20)}<span class="ph-n">${esc(a.name)}</span><span class="ph-v">${a.type === 'liability' ? '−' : ''}${fmt(latest(a.id))}</span></div>`).join('') +
+    `<div class="hint" style="margin-top:6px">As of ${mlabel(lm, true)}${D.balanceDates[lm] ? ' (' + esc(fmtDay(D.balanceDates[lm])) + ')' : ''}</div>`;
+}
 function renderTargetProgress(m) {
   const body = $('tgtBody'); if (!body) return;
   const cats = D.categories.filter(c => !c.parentId && !c.archived && c.budget && catType(c.id) === 'expense')
@@ -3328,7 +3428,8 @@ function renderInsights() {
     (rows.length ? '' : '<tr><td colspan="9" class="empty-state">No purchases match.</td></tr>') + `</tbody></table></div></div>`;
 
   /* ---- recurring + movers ---- */
-  h += `<div class="grid g2" style="margin-top:18px">${recurringCard()}${moversCard()}</div>`;
+  h += recurringCard();
+  h += `<div class="grid g2" style="margin-top:18px">${moversCard()}${yearEndCard()}</div>`;
   /* ---- day of week + biggest ---- */
   h += `<div class="grid g2" style="margin-top:18px">
     <div class="card"><h3>Which days you spend</h3><div class="sub">Food & dining, shopping and entertainment · ${esc(label)}</div><div class="legend"><span><i style="background:var(--c-nw)"></i>Total $</span></div><div class="chart-box"><canvas id="chDow"></canvas></div></div>
@@ -3351,7 +3452,7 @@ function renderInsights() {
   $('insMin').onchange = e => { insState.min = +e.target.value; saveIns(); renderInsights(); };
   let st; $('insQ').oninput = e => { clearTimeout(st); st = setTimeout(() => { insState.q = e.target.value; saveIns(); renderInsights(); const el = $('insQ'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 250); };
   $('insBody').querySelectorAll('th[data-sort]').forEach(th => th.onclick = () => { const k = th.dataset.sort; if (insState.sort === k) insState.dir *= -1; else { insState.sort = k; insState.dir = (k === 'name' || k === 'cat') ? 1 : -1; } saveIns(); renderInsights(); });
-  wireRecTargets();
+  wireRecTargets(); wireYearEnd();
   if ($('recMore')) $('recMore').onclick = () => { insState.recAll = !insState.recAll; saveIns(); renderInsights(); };
   if ($('insNewMore')) $('insNewMore').onclick = () => { insState.newAll = !insState.newAll; saveIns(); renderInsights(); };
   $('insBody').querySelectorAll('tr[data-mer]').forEach(tr => tr.onclick = () => gotoTx({ q: tr.dataset.mer }));
@@ -3367,31 +3468,93 @@ function monthPace() {
 }
 
 /* recurring charges: same place, most recent months, steady amount */
-function recurringCard() {
-  const lf = lastFullMonth(); const months = [0, 1, 2, 3, 4, 5].map(i => addMonths(lf, -i));
-  const by = {};
-  spendTx(months[5], todayKey()).filter(t => t.amount < 0).forEach(t => { const n = merchantOf(t); (by[n] ??= []).push(t); });
-  const list = [];
-  for (const [name, ts] of Object.entries(by)) {
-    const perM = {}; ts.forEach(t => { const m = t.date.slice(0, 7); (perM[m] ??= []).push(-t.amount); });
-    const hit = months.slice(0, 4).filter(m => perM[m]).length;
-    const perMonthCount = ts.length / Object.keys(perM).length;
-    if (hit < 3 || perMonthCount > 1.6) continue;
-    const amts = ts.sort((a, b) => a.date.localeCompare(b.date)).map(t => -t.amount);
-    const avg = amts.reduce((a, b) => a + b, 0) / amts.length;
-    const cv = Math.sqrt(amts.reduce((s, a) => s + (a - avg) ** 2, 0) / amts.length) / (avg || 1);
-    if (cv > 0.35) continue;
-    const last = amts[amts.length - 1], prevAmt = amts[amts.length - 2];
-    const monthly = Object.values(perM).map(a => a.reduce((x, y) => x + y, 0)); const mAvg = monthly.reduce((a, b) => a + b, 0) / monthly.length;
-    list.push({ name, monthly: mAvg, last, lastDate: ts[ts.length - 1].date, change: prevAmt && Math.abs(last - prevAmt) / prevAmt > 0.05 ? last - prevAmt : 0, cid: ts[ts.length - 1].categoryId });
+/* Recurring bills & subscriptions: charges that repeat on a steady schedule (weekly to yearly), from all history */
+const REC_KINDS = [['weekly', 'Weekly', 7, 2], ['biweekly', 'Every 2 weeks', 14, 3], ['monthly', 'Monthly', 30.44, 5], ['quarterly', 'Every 3 months', 91.3, 10], ['yearly', 'Yearly', 365.25, 15]];
+const dayNum = (d) => Math.round(Date.parse(d + 'T12:00:00Z') / 864e5);
+const dayStr = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+let _recCache = null, _recKey = '';
+function findRecurring() {
+  const key = ver + '|' + todayISO(); if (_recCache && _recKey === key) return _recCache;
+  const today = dayNum(todayISO()); const by = {};
+  for (const t of D.transactions) { if (t.amount >= 0 || !t.categoryId || t.categoryId === XFER) continue; (by[merchantOf(t)] ??= []).push(t); }
+  const out = [];
+  for (const [name, all] of Object.entries(by)) {
+    // one charge per day (same-day splits are added together)
+    const days = {}; for (const t of all) { const d = (days[t.date] ??= { date: t.date, amt: 0, cid: t.categoryId, acct: t.account }); d.amt -= t.amount; }
+    const ch = Object.values(days).sort((a, b) => a.date.localeCompare(b.date)); if (ch.length < 2) continue;
+    const gaps = ch.slice(1).map((c, i) => dayNum(c.date) - dayNum(ch[i].date)); const med = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)];
+    const kind = REC_KINDS.find(k => Math.abs(med - k[2]) <= k[3]); if (!kind) continue;
+    const recent = gaps.slice(-6); if (recent.filter(g => Math.abs(g - kind[2]) <= kind[3] * 1.6).length / recent.length < 0.7) continue;
+    const first = ch[0], last = ch[ch.length - 1], isNew = today - dayNum(first.date) <= 75;
+    if (ch.length < 3 && !(kind[0] === 'yearly' || isNew)) continue;
+    const amts = ch.slice(-6).map(c => c.amt); const avg = amts.reduce((a, b) => a + b, 0) / amts.length;
+    const varies = Math.sqrt(amts.reduce((s2, a) => s2 + (a - avg) ** 2, 0) / amts.length) / (avg || 1) > 0.1;
+    if (varies && !['monthly', 'quarterly', 'yearly'].includes(kind[0])) continue;   // irregular weekly spending isn't a bill
+    const typical = varies ? amts.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, amts.length) : last.amt;
+    const prev = ch[ch.length - 2].amt, before = ch.slice(-4, -1).map(c => c.amt);
+    const steady = before.length >= 2 && before.every(a => Math.abs(a - prev) < 0.01);
+    const change = steady && Math.abs(last.amt - prev) > Math.max(0.5, prev * 0.01) ? last.amt - prev : 0;
+    // when it should come next (monthly keeps the same day of the month)
+    let next; if (kind[0] === 'monthly') { const [y, m, d] = last.date.split('-').map(Number); const nm = addMonths(last.date.slice(0, 7), 1); const dim = new Date(+nm.slice(0, 4), +nm.slice(5), 0).getDate(); next = nm + '-' + String(Math.min(d, dim)).padStart(2, '0'); }
+    else next = dayStr(dayNum(last.date) + Math.round(kind[2]));
+    const late = today - dayNum(next);
+    if (late > Math.max(10, kind[2] * 0.5) * 2) continue;   // stopped a while ago
+    out.push({ name, kind: kind[0], label: kind[1], period: kind[2], typical, varies, last: last.date, lastAmt: last.amt, next, missed: late > Math.max(7, kind[2] * 0.3), isNew, change, cid: last.cid,
+      monthly: typical * 30.44 / kind[2], yearly: typical * 365.25 / kind[2], count: ch.length });
   }
-  list.sort((a, b) => b.monthly - a.monthly);
-  const tot = list.reduce((s, x) => s + x.monthly, 0);
-  return `<div class="card"><h3>Recurring charges</h3><div class="sub">Places that charged you a steady amount in at least 3 of the last 4 months · about <b>${fmt0(tot)}/mo</b> (${fmt0(tot * 12)}/yr)</div>
-    <div class="table-wrap" style="max-height:420px"><table><thead><tr><th>Charge</th><th class="n">≈ Monthly</th><th class="n">Yearly</th><th class="n">Last charge</th></tr></thead><tbody>` +
-    list.map(x => `<tr><td><div class="withlogo">${logoHTML(x.name, 20)}<div><div>${esc(x.name)}</div><div class="hint">${esc(catFullName(x.cid))}</div></div></div></td><td class="n">${fmt(x.monthly)}</td><td class="n">${fmt0(x.monthly * 12)}</td>
-      <td class="n">${fmt(x.last)} <span class="hint">${fmtDay(x.lastDate)}</span>${x.change ? `<div class="${x.change > 0 ? 'down' : 'up'}" style="font-size:12px">${x.change > 0 ? '▲ price up' : '▼ price down'} ${fmt(Math.abs(x.change))}</div>` : ''}</td></tr>`).join('') +
-    (list.length ? '' : '<tr><td colspan="4" class="hint">None found yet.</td></tr>') + '</tbody></table></div></div>';
+  out.sort((a, b) => b.monthly - a.monthly);
+  _recCache = out; _recKey = key; return out;
+}
+function recurringCard() {
+  const R = findRecurring(); const today = todayISO(); const monthEnd = todayKey() + '-31';
+  const up = R.filter(r => !r.missed && r.next >= today && r.next <= monthEnd).sort((a, b) => a.next.localeCompare(b.next));
+  const upTot = up.reduce((s2, r) => s2 + r.typical, 0), mo = R.reduce((s2, r) => s2 + r.monthly, 0);
+  const flags = [...R.filter(r => r.isNew).map(r => `<span class="rc-flag new">New: <b>${esc(r.name)}</b> ${fmt(r.typical)} ${r.label.toLowerCase()}</span>`),
+    ...R.filter(r => r.change).map(r => `<span class="rc-flag ${r.change > 0 ? 'up' : 'down'}">${r.change > 0 ? 'Price up' : 'Price down'}: <b>${esc(r.name)}</b> ${fmt(r.lastAmt - r.change)} → ${fmt(r.lastAmt)}</span>`),
+    ...R.filter(r => r.missed).map(r => `<span class="rc-flag miss">Not seen since ${esc(fmtDay(r.last))}: <b>${esc(r.name)}</b> (cancelled, or not imported yet?)</span>`)];
+  const flagCell = (r) => [r.isNew ? '<span class="pill blue">New</span>' : '', r.change ? `<span class="pill ${r.change > 0 ? 'bad' : 'good'}">${r.change > 0 ? '▲' : '▼'} ${fmt(Math.abs(r.change))}</span>` : '', r.missed ? '<span class="pill warn">Missed?</span>' : ''].join(' ');
+  return `<div class="card" style="margin-top:18px" id="recCard"><div class="rec-head"><h3 style="margin:0">Recurring bills &amp; subscriptions<span class="help help-wide" tabindex="0" data-tip="Charges that repeat on a steady schedule (weekly, every 2 weeks, monthly, every 3 months or yearly), found from all of your history. Bills that change a little each time (like electric) show a recent average. New means it started in the last 75 days. Missed means the next charge is overdue: it may be cancelled, or that statement isn't imported yet.">?</span></h3>
+      <span class="tgt-sum">${R.length} found · about <b>${fmt0(mo)}/mo</b> · ${fmt0(mo * 12)}/yr</span></div>
+    ${flags.length ? `<div class="rc-flags">${flags.join('')}</div>` : ''}
+    <div class="rc-grid"><div class="rc-up"><div class="prof-lbl" style="margin-top:0">Still to come in ${MONTHS_LONG[+todayKey().slice(5) - 1]} · ${fmt0(upTot)}</div>${up.length ? up.map(r => `<div class="rc-up-row"><span class="rc-date">${esc(fmtDay(r.next))}</span>${logoHTML(r.name, 18)}<span class="rc-name">${esc(r.name)}</span><span class="n">${r.varies ? '≈' : ''}${fmt(r.typical)}</span></div>`).join('') : '<div class="hint">Nothing else expected this month.</div>'}</div>
+    <div class="table-wrap" style="max-height:440px"><table class="ins"><thead><tr><th>Charge</th><th>How often</th><th class="n">Amount</th><th class="n">Last</th><th class="n">Next</th><th class="n">Per year</th><th></th></tr></thead><tbody>` +
+    (R.length ? R.map(r => `<tr data-mer="${esc(r.name)}"><td><div class="withlogo">${logoHTML(r.name, 20)}<div><div>${esc(r.name)}</div><div class="hint">${esc(catFullName(r.cid))}</div></div></div></td><td>${r.label}</td>
+      <td class="n">${r.varies ? '≈' : ''}${fmt(r.typical)}</td><td class="n hint">${esc(fmtDay(r.last))}</td><td class="n">${esc(fmtDay(r.next))}</td><td class="n">${fmt0(r.yearly)}</td><td style="white-space:nowrap">${flagCell(r)}</td></tr>`).join('')
+      : '<tr><td colspan="7" class="hint">None found yet. They show up once a charge has repeated a few times.</td></tr>') + `</tbody></table></div></div></div>`;
+}
+
+/* Year-end summary: tax-related categories for one year, exportable as CSV */
+const TAX_RE = /donation|charit|tith|medical|pharmacy|dental|vision|doctor|hospital|health insurance|child ?care|daycare|tuition|education|student loan|property tax|^taxes$|mortgage/i;
+function taxCats() { const s2 = D.settings.taxCats; return Array.isArray(s2) ? s2.filter(id => catById[id]) : D.categories.filter(c => !c.parentId && catType(c.id) === 'expense' && TAX_RE.test(c.name)).map(c => c.id); }
+function yearEndYear() { const ys = yearsAvailable(); const cy = +todayKey().slice(0, 4); return insState.yeYear && ys.includes(insState.yeYear) ? insState.yeYear : (ys.find(y => y < cy) && todayKey().slice(5) <= '03' ? ys.find(y => y < cy) : ys[0] || cy); }
+function yearEndCard() {
+  const ys = yearsAvailable(); const y = yearEndYear(); const ids = taxCats(); const ms = Array.from({ length: 12 }, (_, i) => mkey(y, i + 1));
+  const rows = ids.map(id => ({ c: catById[id], total: ms.reduce((s2, m) => s2 + catRollup(m, id), 0) })).filter(x => x.c && Math.abs(x.total) > 0.004);
+  const tot = rows.reduce((s2, x) => s2 + x.total, 0); const partial = y === +todayKey().slice(0, 4);
+  const all = D.categories.filter(c => !c.parentId && !c.archived && catType(c.id) === 'expense');
+  return `<div class="card" id="yeCard"><div class="rec-head"><h3 style="margin:0">Year-end summary<span class="help help-wide" tabindex="0" data-tip="Totals for the categories that often matter at tax time, like donations and medical costs. Pick which categories count with Choose categories. Export CSV gives every transaction behind these totals, for your records or your tax preparer. Mortgage shows full payments; your lender's Form 1098 has the interest. Not tax advice.">?</span></h3>
+      <select id="yeYear">${ys.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    ${rows.length ? `<table class="ins"><tbody>${rows.map(x => `<tr><td><span class="gdot" style="background:var(--gd${groupColorIdx(x.c.groupId)})"></span>${esc(x.c.name)}${/mortgage/i.test(x.c.name) ? ' <span class="hint">(full payments)</span>' : ''}</td><td class="n">${fmt(x.total)}</td></tr>`).join('')}
+      <tr class="subtotal"><td><b>Total${partial ? ' so far' : ''}</b></td><td class="n"><b>${fmt(tot)}</b></td></tr></tbody></table>` : `<div class="hint">${ids.length ? 'Nothing in these categories for ' + y + '.' : 'No categories chosen.'}</div>`}
+    <div class="toolbar" style="margin:12px 0 0"><button class="btn small" id="yePick">Choose categories</button><span class="spacer"></span><button class="btn small primary" id="yeExport" ${rows.length ? '' : 'disabled'}>Export ${y} CSV</button></div>
+    <div class="ye-pick" id="yeChips" hidden>${all.map(c => `<button class="su-chip ${ids.includes(c.id) ? 'on' : ''}" data-ye="${c.id}">${esc(c.name)}</button>`).join('')}</div></div>`;
+}
+function wireYearEnd() {
+  if (!$('yeCard')) return;
+  $('yeYear').onchange = e => { insState.yeYear = +e.target.value; saveIns(); renderInsights(); };
+  $('yePick').onclick = () => { $('yeChips').hidden = !$('yeChips').hidden; };
+  $('yeChips').querySelectorAll('[data-ye]').forEach(b => b.onclick = () => { const ids = taxCats(); const id = b.dataset.ye;
+    D.settings.taxCats = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]; touch(); renderInsights(); setTimeout(() => { if ($('yeChips')) $('yeChips').hidden = false; }, 0); });
+  $('yeExport').onclick = () => { const y = yearEndYear(); const ids = taxCats();
+    const rows = [['Date', 'Category', 'Merchant', 'Description', 'Account', 'Amount']]; const totals = {};
+    for (const id of ids) { const set = new Set([id, ...childrenOf(id).map(k => k.id)]);
+      for (const t of D.transactions.filter(t => set.has(t.categoryId) && t.date.startsWith(y + '-')).sort((a, b) => a.date.localeCompare(b.date))) {
+        rows.push([t.date, catFullName(t.categoryId), merchantOf(t), t.desc, acctById[t.account]?.name || '', (-t.amount).toFixed(2)]); totals[id] = (totals[id] || 0) - t.amount; } }
+    rows.push([]); rows.push(['', 'Totals']); ids.forEach(id => rows.push(['', catById[id].name, '', '', '', (totals[id] || 0).toFixed(2)]));
+    rows.push(['', 'Total', '', '', '', Object.values(totals).reduce((a, b) => a + b, 0).toFixed(2)]);
+    const csvCell = (v) => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
+    download(`${(budgetName() || 'Budget').replace(/[^A-Za-z0-9 _.-]/g, '')} year-end ${y}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv');
+    toast(`Exported the ${y} year-end summary (check your Downloads folder)`); };
 }
 
 /* biggest changes: last full month vs the 3 months before it */

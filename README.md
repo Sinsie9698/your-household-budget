@@ -47,6 +47,10 @@ Updating the app (installing a newer setup) never touches this folder.
 - **Getting started** checklist on the Dashboard (import, categorize, targets, balances) until each step is done; it can be hidden.
 - **Review uncategorized:** one transaction at a time with a suggested category and an optional "always do this" rule (Dashboard, Needs attention, or the Ledger button).
 - **Targets** card on the Dashboard: spending vs. each monthly target for the selected month (green on track, yellow close, red over).
+- **Password-protected exports:** add an optional password when exporting a .yhb file (AES-256, can't be opened without it; a forgotten password can't be recovered).
+- **Recurring bills & subscriptions** (Insights): repeating charges from weekly to yearly, what's still to come this month, and flags for new, price-changed or missed charges.
+- **Year-end summary** (Insights): totals for tax-related categories (donations, medical, childcare…) for any year, with a CSV of every transaction behind them.
+- **Phone layout:** opened on a phone (through local hosting), the Dashboard shows the month's tiles, account balances and targets first.
 - **Restore a backup** (Settings → Data file): pick one of the last 60 daily copies; the current version is kept first so a restore can be undone.
 - **Forecast assumptions** (inflation, pace vs targets, bonus pay) are in Settings.
 - **Bank files recognized automatically:** Chase, Apple Card, American Express, Discover, Citi, Capital One. Others work too; you pick the columns once and they're remembered.
