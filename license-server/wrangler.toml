@@ -1,0 +1,14 @@
+# License server for Your Household Budget. "node setup.mjs" fills in the database id and puts it online.
+name = "your-household-budget-licenses"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+GITHUB_REPO = "Sinsie9698/your-household-budget"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "your-household-budget-licenses"
+database_id = ""

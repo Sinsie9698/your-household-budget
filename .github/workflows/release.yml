@@ -23,6 +23,12 @@ jobs:
           Set-Content -Path app/version.txt -Value $v -NoNewline
           "APP_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Say whether this version is locked
+        shell: pwsh
+        run: |
+          $on = (Get-Content app/license.ps1 -Raw) -match "(?m)^\`$licServer = 'https://"
+          if ($on) { '::notice::Licensing is ON: this version asks for a license key' } else { '::warning::Licensing is OFF: anyone can open this version. Run license-server/setup.mjs first if that is not what you want.' }
+
       - name: Build installer
         shell: pwsh
         run: |

@@ -1412,6 +1412,7 @@ html[data-look="new"] {
       <div class="card">
         <h3>Data file<span class="help" tabindex="0" data-tip="Where this budget is saved. It saves automatically every minute and when you close the app, and keeps a dated backup each day. Export saves this budget as a .yhb file you can keep as a backup or open on another computer. Import adds a budget from a .yhb file without changing your other budgets.">?</span></h3>
         <div id="dataInfo" class="hint" style="margin-bottom:10px"></div>
+        <div id="licRow" class="toolbar" hidden></div>
         <div class="toolbar">
           <button class="btn primary" id="btnPickFolder">Choose data folder…</button>
           <button class="btn" id="btnExportJson">Export Your Household Budget</button>
@@ -3179,7 +3180,19 @@ async function offerLook() {
   const a = await dialog(`<div class="look-offer">${LOOK_PREV}<h3>There's a new look</h3></div>`, [{ label: 'Not now', value: null }, { label: 'Try the new look', value: 1, primary: true }]);
   if (a.value) { await switchLook(true); toast('New look is on. Switch back any time in Settings.'); } else toast('You can turn it on any time in Settings.');
 }
+function renderLicense() {
+  const box = $('licRow'); if (!box) return;
+  box.hidden = !(SRV.license && SRV.local); if (box.hidden) return;
+  box.innerHTML = `<span>Licensed to <b>${esc(SRV.license.name)}</b>, key ending ${esc(SRV.license.key.slice(-5))}</span><button class="btn small" id="btnLicOff">Remove from this PC…</button>`;
+  $('btnLicOff').onclick = async () => {
+    const a = await dialog('<h3>Remove the license from this PC?</h3><div>The app locks here and the key can be used on another PC. Your budgets stay on this PC, and open again when you enter the key.</div>', [{ label: 'Cancel', value: null }, { label: 'Remove', value: 1, primary: true }]);
+    if (!a.value) return; await flushSave();
+    let r = null; try { r = await (await fetch('api/license', { method: 'POST', headers: { 'X-Budget-App': '1' }, body: '{"remove":true}' })).json(); } catch {}
+    if (r?.ok) location.reload(); else toast('The license server didn\'t answer. Check your internet connection and try again.');
+  };
+}
 function renderLookCard() {
+  renderLicense();
   const box = $('lookCard'); if (!box) return;
   box.innerHTML = `${LOOK_PREV}
     <div class="lk-t"><h3 id="lookLbl">Try the new look</h3></div>
@@ -3494,6 +3507,7 @@ function wireHeader() {
 let UPD = null;
 async function checkForUpdate(force) {
   try { const r = await fetch('api/update-info' + (force ? '?force=1' : ''), { cache: 'no-store' }); if (!r.ok) return; UPD = await r.json(); } catch { return; }
+  if (UPD.locked) { await flushSave().catch(() => {}); location.reload(); return; }   // the license was turned off: the key screen shows why
   const btn = $('btnUpdate'); if (!btn) return;
   btn.hidden = !(UPD.newer && SRV.local);
   btn.onclick = () => showUpdateDialog();
@@ -3527,7 +3541,7 @@ async function runUpdate(target) {
     if (pct == null) bar.removeAttribute('aria-valuenow'); else bar.setAttribute('aria-valuenow', pct);
     if ($('updMsg').textContent !== msg) $('updMsg').textContent = msg; $('updPct').textContent = pct == null ? '' : pct + '%';
   };
-  const fail = (code) => { bg.remove(); toast(code === 'install-failed' ? 'Windows didn\'t start the installer. You can download it from the GitHub page instead.' : 'The update could not be downloaded' + (code && code !== 'download-failed' ? ' (' + code + ')' : '') + '. Try again later, or download it from the GitHub page.'); };
+  const fail = (code) => { bg.remove(); toast(code === 'install-failed' ? 'Windows didn\'t start the installer. Try again, or use your download link instead.' : 'The update could not be downloaded' + (code && code !== 'download-failed' ? ' (' + code + ')' : '') + '. Try again later, or use your download link.'); };
   const pause = (ms) => new Promise(r => setTimeout(r, ms));
   const get = (u, o = {}) => fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(o.method ? 60000 : 5000), ...o });
   show(0, 'Starting the download…', null);

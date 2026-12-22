@@ -1,0 +1,33 @@
+const $ = (id) => document.getElementById(id), e = (s) => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const enc = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+let pw = '', all = []; try { pw = sessionStorage.getItem('yhb-admin') || ''; } catch {}
+const api = async (what, body) => { const r = await fetch('/api/admin/' + what, { method: 'POST', headers: { authorization: 'Bearer ' + pw, 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }); return r.json(); };
+const day = (s) => new Date(s).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const link = (k) => location.origin + '/d/' + k;
+const message = (l) => 'Hi ' + l.name.split(' ')[0] + ',\n\nThank you for buying Your Household Budget. Download it here:\n' + link(l.key) + '\n\nYour license key, which the app asks for the first time you open it:\n' + l.key + '\n\nIt works on ' + (l.pc_limit === 1 ? '1 PC' : 'up to ' + l.pc_limit + ' PCs') + '. Please keep the link and key to yourself.';
+const copy = async (b, t) => { try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = 'Copied'; setTimeout(() => b.textContent = o, 1500); } catch { prompt('Copy this:', t); } };
+function draw() {
+  const q = $('q').value.trim().toLowerCase(), L = all.filter(l => !q || [l.name, l.email, l.key, l.note].join(' ').toLowerCase().includes(q));
+  $('list').innerHTML = L.map(l => '<div class="row ' + (l.revoked ? 'off' : '') + '" data-k="' + e(l.key) + '"><div><b>' + e(l.name) + '</b>' + (l.revoked ? ' <span class="tag">Turned off</span>' : '') + '<small>' + e(l.email) + '</small><small>' + e(l.note) + '</small></div><div><span class="key">' + e(l.key) + '</span><small>Created ' + day(l.created) + ', downloaded ' + l.downloads + (l.downloads === 1 ? ' time' : ' times') + ', ' + l.pcs.length + ' of ' + l.pc_limit + ' PCs</small>'
+    + l.pcs.map(p => '<div class="pc"><span>' + e(p.label || 'PC') + ', version ' + e(p.version || '?') + ', last seen ' + day(p.last) + '</span><button data-a="free" data-pc="' + e(p.pc) + '">Remove</button></div>').join('') + '</div><div class="acts">' + (l.revoked ? '' : '<button data-a="msg">Copy message</button>') + '<button data-a="lim">PC limit</button><button data-a="rev">' + (l.revoked ? 'Turn on' : 'Turn off') + '</button></div></div>').join('') || '<div style="color:var(--dim)">' + (all.length ? 'No license matches that.' : 'No licenses yet.') + '</div>';
+}
+async function load() {
+  const r = await api('list'); if (!r.ok) return r;
+  all = r.licenses; $('login').hidden = true; $('app').hidden = false; const v = r.release || {}, bad = v.error || !v.hasInstaller; $('rel').className = bad ? 'bad' : ''; $('rel').textContent = v.error ? 'Can\'t reach the GitHub release (' + v.error + ')' : v.hasInstaller ? 'Buyers get version ' + v.version : 'Version ' + v.version + ' has no installer'; draw(); return r;
+}
+$('login').onsubmit = async (ev) => { ev.preventDefault(); pw = enc($('pw').value); $('lerr').textContent = ''; let r; try { r = await load(); } catch { r = { error: 'net' }; } if (r.ok) { try { sessionStorage.setItem('yhb-admin', pw); } catch {} $('pw').value = ''; } else $('lerr').textContent = r.error === 'password' ? 'Wrong password' : 'The server had a problem. Try again.'; };
+$('out').onclick = () => { try { sessionStorage.removeItem('yhb-admin'); } catch {} location.reload(); };
+$('q').oninput = draw;
+$('new').onsubmit = async (ev) => {
+  ev.preventDefault(); const r = await api('create', { name: $('nName').value, email: $('nEmail').value, note: $('nNote').value, limit: $('nLim').value }); if (!r.ok) return alert('The license could not be created. Try again.');
+  $('new').reset(); await load(); const l = all.find(x => x.key === r.key); $('made').innerHTML = '<h2>License for ' + e(l.name) + '</h2><pre></pre><div><button class="go">Copy message</button></div>'; $('made').querySelector('pre').textContent = message(l); $('made').querySelector('button').onclick = (x) => copy(x.target, message(l));
+};
+$('list').onclick = async (ev) => {
+  const b = ev.target.closest('button'); if (!b) return; const l = all.find(x => x.key === b.closest('.row').dataset.k), a = b.dataset.a; let r;
+  if (a === 'msg') return copy(b, message(l));
+  if (a === 'lim') { const n = prompt('How many PCs can ' + l.name + ' use?', l.pc_limit); if (!n) return; r = await api('limit', { key: l.key, limit: n }); }
+  if (a === 'rev') { if (!l.revoked && !confirm('Turn off the license for ' + l.name + '? Their app locks the next time it checks for updates online. Their budget stays on their PC.')) return; r = await api('revoke', { key: l.key, on: !l.revoked }); }
+  if (a === 'free') { if (!confirm('Remove this PC from the license? The app on it locks until the key is entered again.')) return; r = await api('free-pc', { key: l.key, pc: b.dataset.pc }); }
+  if (r && !r.ok) alert('That didn\'t work. Try again.'); load();
+};
+if (pw) load().then(r => { if (!r.ok) pw = ''; }).catch(() => {});

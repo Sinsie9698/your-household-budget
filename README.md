@@ -10,6 +10,7 @@ When a newer release is published here, the app says **Update available** the fi
 
 ## Folders
 - `app\` – everything that gets installed (the app page, the small local server, logos, icon, `version.txt`, `update.json` = which GitHub repo to check for updates)
+- `license-server\` – the license server (Cloudflare Worker): keys, protected downloads and the licenses page. `node setup.mjs` puts it online and turns the lock on
 - `installer\` – the Inno Setup script that turns `app\` into a setup .exe
 - `.github\workflows\release.yml` – builds and publishes the installer for each version tag
 

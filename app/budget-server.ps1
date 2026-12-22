@@ -34,6 +34,7 @@ $config = @{ lan = $false; pin = ''; port = 5179; sandbox = $false }
 if (Test-Path $configFile) {
   try { $c = Get-Content $configFile -Raw | ConvertFrom-Json; $config.lan = [bool]$c.lan; $config.pin = [string]$c.pin; $config.sandbox = [bool]$c.sandbox; if ($c.port) { $config.port = [int]$c.port } } catch {}
 }
+. (Join-Path $root 'license.ps1')   # locks the app until a license key is entered
 function Save-Config { [System.IO.File]::WriteAllText($configFile, (@{ lan = $config.lan; pin = $config.pin; port = $config.port; sandbox = $config.sandbox } | ConvertTo-Json), $utf8) }
 $port     = $config.port
 $localUrl = "http://localhost:$port/"
@@ -160,17 +161,24 @@ function Find-Logo([string]$name, [string]$town = '') {
   try { [System.IO.File]::WriteAllText($lookupFile, ($lookups | ConvertTo-Json -Compress), $utf8) } catch {}
   return $domain
 }
-# ---- updates: newest release on GitHub (checked at most every 6 hours) ----
+# ---- updates: newest release (checked at most every 6 hours). With licensing on, the license server answers, which also checks the license ----
 $updateCache = $null; $updateCheckedAt = [datetime]::MinValue
 function Compare-Version([string]$a, [string]$b) { try { return ([version]$a).CompareTo([version]$b) } catch { return 0 } }
 function Get-UpdateInfo([bool]$force) {
-  if (-not $updateRepo) { return @{ current = $appVersion; newer = $false } }
+  if (-not $updateRepo -and -not (Lic-On)) { return @{ current = $appVersion; newer = $false } }
   if ($force -or -not $script:updateCache -or ((Get-Date) - $script:updateCheckedAt).TotalHours -gt 6) {
     try {
       [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+      if (Lic-On) {
+        $r = Lic-Call 'latest' @{}
+        if ([string]$r.error -in 'revoked', 'removed', 'unknown-key') { Lock-License ([string]$r.error); return @{ current = $appVersion; newer = $false; locked = $true } }
+        if (-not $r.ok) { throw ('license server said ' + $r.error) }   # any other trouble never locks the app
+        $script:updateCache = @{ latest = [string]$r.latest; page = ''; notes = [string]$r.notes; installer = $(if ($r.canInstall) { "$licServer/api/installer" } else { '' }) }
+      } else {
       $rel = Invoke-RestMethod -TimeoutSec 8 -UserAgent 'YourHouseholdBudget' -Uri "https://api.github.com/repos/$updateRepo/releases/latest"
       $asset = @($rel.assets | Where-Object { $_.name -like '*Setup*.exe' }) | Select-Object -First 1
       $script:updateCache = @{ latest = ([string]$rel.tag_name).TrimStart('v', 'V', '.'); page = [string]$rel.html_url; notes = [string]$rel.body; installer = $(if ($asset) { [string]$asset.browser_download_url } else { '' }) }
+      }
       $script:updateCheckedAt = Get-Date
     } catch { Log ('Update check failed: ' + $_.Exception.Message); return @{ current = $appVersion; newer = $false; error = 'offline' } }
   }
@@ -184,11 +192,12 @@ function Start-Update {
   $u = Get-UpdateInfo $true
   if (-not $u.newer -or -not $script:updateCache.installer) { return 'no-update' }
   $url = $script:updateCache.installer
-  if ($url -notmatch '^https://github\.com/') { return 'bad-source' }   # only ever install from GitHub release downloads
+  if ($url -notmatch '^https://github\.com/' -and -not ((Lic-On) -and $url -eq "$licServer/api/installer")) { return 'bad-source' }   # only ever install from GitHub or the license server
   $dest = Join-Path $env:TEMP ('YourHouseholdBudget-Setup-' + $u.latest + '.exe')
   $resp = $null; $out = $null
   try {
     $rq = [System.Net.HttpWebRequest]::Create($url); $rq.UserAgent = 'YourHouseholdBudget'; $rq.Timeout = 30000
+    if (Lic-On) { $rq.Method = 'POST'; $rq.ContentLength = 0; $rq.Headers.Add('Authorization', 'Bearer ' + $licState.token); $rq.Headers.Add('X-App-Version', $appVersion) }
     $resp = $rq.GetResponse()
     $out = [System.IO.File]::Create($dest)
     $task = $resp.GetResponseStream().CopyToAsync($out)
@@ -284,6 +293,23 @@ while ($listener.IsListening) {
       if ($path -eq '/' -or $path -eq '/budget.html' -or $path -eq '/login') { SendText $res 200 (LoginPage '') 'text/html' }
       else { SendText $res 401 '{"error":"login required"}' }
     }
+    elseif ($path -eq '/api/ping') { $lastPing = Get-Date; $pinged = $true; SendText $res 200 '{"ok":true}' }
+    elseif ($path -eq '/api/license') {
+      if ($req.HttpMethod -ne 'POST') { SendText $res 200 (J @{ ok = [bool](Licensed); why = $licWhy }) }
+      elseif (-not (IsLocal $req) -or $req.Headers['X-Budget-App'] -ne '1') { SendText $res 403 '{"error":"only on the budget computer"}' }
+      else {
+        $o = (ReadBody $req) | ConvertFrom-Json
+        if ($o.remove) { $err = Remove-License; SendText $res 200 (J @{ ok = (-not $err); error = $err }) }
+        else { $a = Unlock-License ([string]$o.key); SendText $res 200 (J @{ ok = (-not $a.error); error = $a.error; limit = $a.limit }) }
+      }
+    }
+    elseif (-not (Licensed)) {
+      # nothing else is served without a license: no app, no budget data
+      if ($path -eq '/' -or $path -eq '/budget.html') {
+        if (IsLocal $req) { Send $res 200 ([System.IO.File]::ReadAllBytes((Join-Path $root 'license.html'))) 'text/html; charset=utf-8' }
+        else { SendText $res 200 'Enter the license key on the computer that runs Your Household Budget.' 'text/plain' }
+      } else { SendText $res 402 '{"error":"license"}' }
+    }
     elseif ($path -eq '/' -or $path -eq '/budget.html') {
       Send $res 200 ([System.IO.File]::ReadAllBytes($appFile)) 'text/html; charset=utf-8'
     }
@@ -292,9 +318,8 @@ while ($listener.IsListening) {
       if (-not (Test-Path $f)) { $f = Join-Path (Join-Path $root 'logos') "$($Matches[1]).png" }
       if (Test-Path $f) { Send $res 200 ([System.IO.File]::ReadAllBytes($f)) 'image/png' } else { SendText $res 404 '{"error":"no logo"}' }
     }
-    elseif ($path -eq '/api/ping') { $lastPing = Get-Date; $pinged = $true; SendText $res 200 '{"ok":true}' }
     elseif ($path -eq '/api/info') {
-      SendText $res 200 (J @{ version = $appVersion; user = $env:USERNAME; local = [bool](IsLocal $req); lan = $config.lan; hasPin = [bool]$config.pin; sandbox = [bool]$config.sandbox; urls = @(if ($config.lan) { LanUrls }); port = $port })
+      SendText $res 200 (J @{ version = $appVersion; user = $env:USERNAME; local = [bool](IsLocal $req); lan = $config.lan; hasPin = [bool]$config.pin; sandbox = [bool]$config.sandbox; license = $(if (Lic-On) { @{ name = $licState.name; key = $licState.key } } else { $null }); urls = @(if ($config.lan) { LanUrls }); port = $port })
     }
     elseif ($path -eq '/api/sandbox-made' -and $req.HttpMethod -eq 'POST') {
       # the app builds the made-up Sandbox budget once per computer; remember that so it isn't re-made if deleted
