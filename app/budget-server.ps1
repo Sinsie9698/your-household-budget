@@ -360,7 +360,7 @@ while ($listener.IsListening) {
     elseif ($path -eq '/api/backups') {
       # the daily backups of this budget, newest first (each is the budget as it was before that day's first save)
       $null = BudgetFile $bid; $dir = Join-Path $backupRoot $bid
-      $list = @(if (Test-Path $dir) { Get-ChildItem $dir -Filter 'budget-*.json' | Sort-Object Name -Descending | ForEach-Object { @{ file = $_.Name; bytes = $_.Length; saved = $_.LastWriteTime.ToString('s') } } })
+      $list = @(if (Test-Path $dir) { Get-ChildItem $dir -Filter 'budget-*.json' | Sort-Object Name -Descending | ForEach-Object { @{ file = $_.Name; bytes = $_.Length; saved = $_.LastWriteTime.ToString('s'); count = [regex]::Matches([System.IO.File]::ReadAllText($_.FullName, $utf8), '"desc"\s*:\s*"').Count } } })
       SendText $res 200 (J @{ backups = $list })
     }
     elseif ($path -eq '/api/restore' -and $req.HttpMethod -eq 'POST') {
