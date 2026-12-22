@@ -37,7 +37,6 @@ Updating the app (installing a newer setup) never touches this folder.
 - **Targets:** click a category's Target in Budget to set your monthly goal. Insights suggests targets you can apply with one click.
 - **Rules** apply to uncategorized transactions as soon as you save them.
 - **Getting started** checklist on the Dashboard (import, categorize, targets, balances) until each step is done; it can be hidden.
-- **Review uncategorized:** one transaction at a time with a suggested category and an optional "always do this" rule (Dashboard, Needs attention, or the Ledger button).
 - **Targets** card on the Dashboard: spending vs. each monthly target for the selected month (green on track, yellow close, red over).
 - **Password-protected exports:** add an optional password when exporting a .yhb file (AES-256, can't be opened without it; a forgotten password can't be recovered).
 - **Recurring bills & subscriptions** (Insights): repeating charges from weekly to yearly, what's still to come this month, and flags for new, price-changed or missed charges.
