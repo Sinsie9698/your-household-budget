@@ -1554,6 +1554,7 @@ function migrate(d) {
   if (d.settings.rulesSeeded && !('setupDone' in d.settings)) d.settings.rulesV2 = true;   // from the original budget app: every rule in it is the user's own, keep them all
   d.monthly ??= {}; d.transactions ??= []; d.rules ??= []; d.accounts ??= []; d.balances ??= {};
   d.balanceDates ??= {}; d.imports ??= []; d.goals ??= []; d.notes ??= {}; d.merchantAliases ??= []; d.merchantLogos ??= {}; d.merchantIcons ??= {}; for (const [k, v] of Object.entries(STARTER_LOGOS)) if (!(k in d.merchantLogos)) d.merchantLogos[k] = v; delete d.cardGuide; delete d.settings.cards;
+  for (const k of ['household', 'profile', 'forecast']) if (k in d.settings && (typeof d.settings[k] !== 'object' || Array.isArray(d.settings[k]))) delete d.settings[k];   // an older note under the same name
   d.settings.household ??= { name: '', earners: [], towns: [] }; d.settings.profile ??= { image: 'cottage', theme: 'auto' }; d.settings.household.earners ??= []; d.settings.household.towns ??= [];
   if (!d.settings.rulesSeeded) { seedRules(d); d.settings.rulesSeeded = true; d.settings.rulesV2 = true; }
   trimOldSeedRules(d);
