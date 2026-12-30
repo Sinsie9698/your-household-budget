@@ -96,6 +96,13 @@ function Send($res, [int]$code, [byte[]]$bytes, [string]$type) {
 function SendText($res, [int]$code, [string]$text, [string]$type = 'application/json') { Send $res $code ($utf8.GetBytes($text)) "$type; charset=utf-8" }
 function J($o) { ConvertTo-Json $o -Compress -Depth 5 }
 function ReadBody($req) { $r = New-Object System.IO.StreamReader($req.InputStream, $utf8); $b = $r.ReadToEnd(); $r.Close(); return $b }
+# throws if the text isn't complete, valid JSON. (ConvertFrom-Json isn't used: it refuses names that differ only in capitals, like "Taco Bell" and "taco bell")
+function Assert-Json([string]$text) {
+  if ($PSVersionTable.PSVersion.Major -ge 6) { ([System.Text.Json.JsonDocument]::Parse($text)).Dispose(); return }
+  Add-Type -AssemblyName System.Web.Extensions
+  $js = New-Object System.Web.Script.Serialization.JavaScriptSerializer; $js.MaxJsonLength = [int]::MaxValue; $js.RecursionLimit = 200
+  $null = $js.DeserializeObject($text)
+}
 function BudgetFile([string]$id) { if ($id -notmatch '^[a-z0-9-]{1,40}$') { throw 'bad budget id' }; Join-Path $budgetDir "$id.json" }
 function DataVersion([string]$f) { if (Test-Path $f) { [string](Get-Item $f).LastWriteTimeUtc.Ticks } else { '0' } }
 function Backup-Today([string]$id, [string]$f) {
@@ -394,7 +401,7 @@ while ($listener.IsListening) {
       elseif ($name -notmatch '^budget-[0-9A-Za-z-]{10,40}\.json$' -or -not (Test-Path $src)) { SendText $res 404 '{"error":"no such backup"}' }
       else {
         try {
-          $null = [System.IO.File]::ReadAllText($src, $utf8) | ConvertFrom-Json   # never restore a broken file
+          Assert-Json ([System.IO.File]::ReadAllText($src, $utf8))   # never restore a broken file
           # keep the current version first, so a restore can itself be undone from the same list
           if (Test-Path $f) { Copy-Item $f (Join-Path (Join-Path $backupRoot $bid) ('budget-' + (Get-Date -Format 'yyyy-MM-dd') + '-before-restore-' + (Get-Date -Format 'HHmmss') + '.json')) }
           Copy-Item $src $f -Force; Log ('Restored ' + $bid + ' from ' + $name)
@@ -416,7 +423,7 @@ while ($listener.IsListening) {
       }
       else {
         $body = ReadBody $req
-        $null = $body | ConvertFrom-Json   # throws if the JSON is broken, so a bad save never replaces good data
+        Assert-Json $body   # throws if the JSON is broken, so a bad save never replaces good data
         Backup-Today $bid $f
         $tmp = $f + '.tmp'
         [System.IO.File]::WriteAllText($tmp, $body, $utf8)

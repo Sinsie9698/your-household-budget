@@ -1553,7 +1553,7 @@ function migrate(d) {
   d.settings ??= {}; d.settings.importProfiles ??= {};
   if (d.settings.rulesSeeded && !('setupDone' in d.settings)) d.settings.rulesV2 = true;   // from the original budget app: every rule in it is the user's own, keep them all
   d.monthly ??= {}; d.transactions ??= []; d.rules ??= []; d.accounts ??= []; d.balances ??= {};
-  d.balanceDates ??= {}; d.imports ??= []; d.goals ??= []; d.notes ??= {}; d.merchantAliases ??= []; d.merchantLogos ??= {}; d.merchantIcons ??= {}; for (const [k, v] of Object.entries(STARTER_LOGOS)) if (!(k in d.merchantLogos)) d.merchantLogos[k] = v; delete d.cardGuide; delete d.settings.cards;
+  d.balanceDates ??= {}; d.imports ??= []; d.goals ??= []; d.notes ??= {}; d.merchantAliases ??= []; d.merchantLogos ??= {}; d.merchantIcons ??= {}; const haveLogo = new Set(Object.keys(d.merchantLogos).map(k => k.toLowerCase())); for (const [k, v] of Object.entries(STARTER_LOGOS)) if (!haveLogo.has(k.toLowerCase())) d.merchantLogos[k] = v; delete d.cardGuide; delete d.settings.cards;
   for (const k of ['household', 'profile', 'forecast']) if (k in d.settings && (typeof d.settings[k] !== 'object' || Array.isArray(d.settings[k]))) delete d.settings[k];   // an older note under the same name
   d.settings.household ??= { name: '', earners: [], towns: [] }; d.settings.profile ??= { image: 'cottage', theme: 'auto' }; d.settings.household.earners ??= []; d.settings.household.towns ??= [];
   if (!d.settings.rulesSeeded) { seedRules(d); d.settings.rulesSeeded = true; d.settings.rulesV2 = true; }
@@ -2949,9 +2949,9 @@ async function importYHB(file, { replaceCurrent = false } = {}) {
   if (!replaceCurrent) await flushSave();
   pendingSave = false; clearTimeout(saveTimer); saveTimer = null;
   const id = replaceCurrent ? BID : newBudgetId();
-  let ok = false;
-  try { ok = (await fetch('api/data?b=' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Budget-App': '1' }, body: JSON.stringify(d, null, 1) })).ok; } catch {}
-  if (!ok) { toast('Could not import that budget. Please try again.'); return false; }
+  let ok = false, why = '';
+  try { const r = await fetch('api/data?b=' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Budget-App': '1' }, body: JSON.stringify(d, null, 1) }); ok = r.ok; if (!ok) why = (await r.json()).error || ''; } catch {}
+  if (!ok) { dialog(`<h3>That budget couldn't be saved</h3><div>${why ? esc(why) : 'The app didn\'t answer. Open it again from the desktop icon and try once more.'}</div>`, [{ label: 'OK', value: null, primary: true }]); return false; }
   try { localStorage.setItem(BID_KEY, id); localStorage.removeItem(CACHE_KEY + ':' + id); } catch {}
   location.reload(); return true;
 }
